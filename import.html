@@ -75,13 +75,23 @@
     log(ok ? "로그인 확인 완료 · 이제 데이터를 옮길 수 있습니다." : "허용된 계정으로 로그인해야 저장할 수 있습니다.");
   });
 
+  auth.getRedirectResult().then((res) => {
+    if (res && res.user) log("리디렉션 로그인 완료: " + res.user.email);
+  }).catch((err) => log("리디렉션 로그인 실패: " + (err && err.code ? err.code : err)));
+
   signInBtn.addEventListener("click", async () => {
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     try {
       await auth.signInWithPopup(provider);
     } catch (err) {
-      log("로그인 실패: " + (err && err.code ? err.code : err));
+      const code = (err && err.code) || "";
+      log("팝업 로그인 실패(" + code + ") · 리디렉션 방식으로 다시 시도합니다");
+      if (code !== "auth/popup-closed-by-user" || true) {
+        try { await auth.signInWithRedirect(provider); } catch (e2) {
+          log("리디렉션도 실패: " + (e2 && e2.code ? e2.code : e2));
+        }
+      }
     }
   });
 
