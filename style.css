@@ -108,6 +108,7 @@ body.is-locked { overflow: hidden; }
   width: 100%;
   overflow: hidden;
   background: #0d1116;
+  container-type: inline-size; /* 캐릭터·이름표 크기를 화면이 아니라 무대 폭 기준으로 */
 }
 
 .scene {
@@ -263,7 +264,7 @@ body.is-locked { overflow: hidden; }
 .seat {
   position: absolute;
   left: calc(var(--x) * 1%);
-  top: calc(var(--y) * 1%);
+  top: calc(var(--y) * 1% + var(--y-shift, 0px));
   transform: translate(-50%, -100%);
   display: flex;
   flex-direction: column;
@@ -277,7 +278,37 @@ body.is-locked { overflow: hidden; }
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: transform 420ms cubic-bezier(.2, .8, .2, 1);
+  /* 캐릭터 그림 폭: 기본은 서 있는 전신, pose별로 아래에서 덮어씀 */
+  --fig-w: clamp(52px, 6.2vw, 98px);
+  --fig-w: clamp(52px, 6.2cqi, 98px);
+  --fig-y: 0%;
+  --y-shift: 0px;
 }
+
+/* 책상 앞에 앉은 모습: 상반신이 카운터·책상 위로 올라오고 아랫도리는 가구에 가려짐 */
+.seat[data-pose="desk"] {
+  --fig-w: clamp(62px, 6.8cqi, 106px);
+  --fig-y: 1.5%;
+}
+
+/* 의자에 등지고 앉아 모니터를 보는 모습 */
+.seat[data-pose="chair"] {
+  --fig-w: clamp(66px, 7.3cqi, 112px);
+  --fig-y: 0%;
+}
+
+.seat[data-pose="desk"] .seat__fig,
+.seat[data-pose="chair"] .seat__fig {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45));
+  animation: none; /* 앉은 자세는 위아래로 떠보이지 않게 고정 */
+}
+
+.seat[data-pose="desk"] .seat__badge,
+.seat[data-pose="chair"] .seat__badge { margin-bottom: 10px; }
+
+/* 앉은 자세에서는 발밑 그림자가 아니라 가구에 닿는 느낌만 남김 */
+.seat[data-pose="desk"] .seat__shadow,
+.seat[data-pose="chair"] .seat__shadow { display: none; }
 
 .seat:hover { transform: translate(-50%, -100%) scale(1.045); }
 .seat:focus-visible { outline: none; }
@@ -285,25 +316,21 @@ body.is-locked { overflow: hidden; }
 
 .seat__fig {
   position: relative;
-  width: clamp(52px, 6.2vw, 98px);
-  height: clamp(52px, 6.2vw, 98px);
+  width: var(--fig-w);
   flex: none;
-  display: grid;
-  place-items: end center;
+  display: block;
   order: 2;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .55));
   animation: bob 6.5s ease-in-out infinite;
 }
 
 .seat__fig img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
+  width: 100%;
   height: auto;
   display: block;
   object-fit: contain;
   object-position: bottom center;
-  transform: translateY(2%);
+  transform: translateY(var(--fig-y, 0%));
 }
 
 .seat__shadow {
@@ -1065,11 +1092,23 @@ body.is-locked { overflow: hidden; }
   .pill--tag { display: none; } /* 좁은 화면에서는 배경·시계 배지에 자리를 내줌 */
   .seat { transform: translate(-50%, -100%) scale(.92); }
   .seat:hover { transform: translate(-50%, -100%) scale(.96); }
-  .seat__badge { padding: 3px 8px 3px 3px; gap: 6px; margin-bottom: 3px; }
+  .seat__badge { padding: 3px 9px 3px 3px; gap: 5px; margin-bottom: 3px; }
+  /* 좁은 화면에서는 이름만 남긴 작은 이름표 (역할·상태는 아래 상세 카드에) */
+  .seat__role { display: none; }
+  .seat__badge .status { display: none; }
   .seat__avatar { width: 20px; }
   .seat__name { font-size: 10px; }
   .seat__role { font-size: 7px; }
-  .seat__fig { width: clamp(40px, 11vw, 62px); height: clamp(40px, 11vw, 62px); }
+  .seat__fig { width: var(--fig-w); height: auto; }
+  .seat { --fig-w: clamp(40px, 11cqi, 62px); --y-shift: 0px; }
+  .seat[data-pose="desk"] { --fig-w: clamp(44px, 11.6cqi, 66px); }
+  .seat[data-pose="chair"] { --fig-w: clamp(46px, 13.4cqi, 76px); }
+  .seat[data-pose] .seat__badge { margin-bottom: 5px; }
+  /* 좁은 화면에서는 4:3으로 잘려 위쪽 이름표가 화면 밖으로 나가므로 자리별로 조금 내림 */
+  .seat[data-id="pickle"] { --y-shift: 5%; }
+  .seat[data-id="chatty"] { --y-shift: 0.5%; }
+  .seat[data-id="seat-3"] { --y-shift: 1.5%; }
+  .seat--open .seat__fig { width: clamp(26px, 7cqi, 40px); height: clamp(26px, 7cqi, 40px); }
   .panel { max-height: 92vh; border-radius: 20px; }
   .panel__head { padding: 14px 14px 12px; gap: 10px; }
   .panel__nameline h2 { font-size: 17px; }

@@ -1,7 +1,6 @@
 # 픽클 오피스 · 3D 오션뷰 합동 비서실
 
-달빛 바다가 보이는 3D 미니어처 사무실에서 **피클이**와 **채티(ChatGPT)** 가 같은 책상을 쓰는 합동 비서실입니다.
-**츄츄**(개인 비서)는 왼쪽 아래 3번 자리에 앉아 있습니다.
+달빛 바다가 보이는 3D 미니어처 사무실에서 **피클이 대표**와 **채티(ChatGPT)**, **츄츄**(개인 비서)가 각자 책상에 앉아 일하는 합동 비서실입니다.
 정적 페이지(GitHub Pages)이고, 상태는 `data/office-state.json` **파일 하나**로만 움직입니다.
 
 - 사이트: https://cngiddksla3-beep.github.io/pickle-office/
@@ -19,11 +18,12 @@ assets/bg-morning.png    시간대 배경 06:00–11:00 KST — 아침 (일출·
 assets/bg-day.png        시간대 배경 11:00–17:00 KST — 낮 (맑은 코발트 하늘·파란 바다)
 assets/bg-sunset.png     시간대 배경 17:00–20:00 KST — 노을 (램프·간접조명 ON)
 assets/bg-night.jpg      시간대 배경 20:00–06:00 KST — 밤 (기본 office-bg.jpg 와 동일 그림)
-assets/pickle.png        피클이 아바타 (ㅍ 모양 초록 캐릭터)
+assets/pickle.png        피클이 아바타 (여성 대표 얼굴 컷)
 assets/chatty.png        채티 아바타 (흰-파랑 데스크 로봇)
 assets/chuchu.png        츄츄 아바타 (분홍 토끼 모양 캐릭터)
-assets/chuchu-cut.png    츄츄 전신 컷 (3번 자리 인형, 앉은 자세)
-assets/*-cut.png         배경이 제거된 전신 컷(좌석 위 인형)
+assets/pickle-cut.png    피클이 대표 컷 (위쪽 카운터 뒤에 앉은 상반신, 초록 정장)
+assets/chatty-cut.png    채티 컷 (오른쪽 책상 의자에 등지고 앉은 뒷모습)
+assets/chuchu-cut.png    츄츄 컷 (왼쪽 책상 의자에 등지고 앉은 뒷모습)
 ```
 
 ## 상태 파일 구조
@@ -39,12 +39,12 @@ assets/*-cut.png         배경이 제거된 전신 컷(좌석 위 인형)
     {
       "id": "pickle",
       "name": "피클이",
-      "role": "리빙·블로그·댓글·지수",
+      "role": "대표 · 리빙·블로그 총괄",
       "status": "여유",                 // 배지에 보이는 말
       "statusType": "free",             // free | busy | wait | away
       "accent": "#7bbf3f",              // 강조색
       "avatar": "assets/pickle.png",    // 원형 아바타
-      "seat": { "x": 58.5, "y": 30, "figure": "assets/pickle-cut.png" }, // 화면 기준 %
+      "seat": { "x": 62.6, "y": 29.4, "pose": "desk", "figure": "assets/pickle-cut.png" }, // 화면 기준 %
       "summary": "한 줄 소개",
       "tasks": [{ "title": "일", "state": "진행 중", "note": "메모" }],
       "logs":  [{ "time": "2026-11-30T15:20:00+09:00", "text": "기록" }]
@@ -55,9 +55,14 @@ assets/*-cut.png         배경이 제거된 전신 컷(좌석 위 인형)
 ```
 
 ### 자리 바꾸기 · 좌석 추가
-- `seat.x` / `seat.y` 는 배경 그림 기준 백분율입니다. 인형의 **발끝**이 그 지점에 옵니다.
-- `assets/*-cut.png` 는 **정사각 캔버스**로 맞추고 인형의 발끝을 캔버스 아래 끝에 붙여 주세요. `.seat__fig` 상자(최대 98px)에 그대로 맞춰져서 발끝이 정확히 `x`, `y` 에 닿습니다. 세로로 긴 캔버스는 상자를 넘쳐 발끝이 아래로 밀립니다.
-- 빈자리를 채우려면 `"open": true` 를 지우고 `name` · `role` · `avatar` · `accent` 를 채우면 됩니다.
+- `seat.x` / `seat.y` 는 배경 그림 기준 백분율입니다. 캐릭터 그림의 **아래 끝(허리·엉덩이선)** 이 그 지점에 옵니다.
+- `seat.pose` 로 앉은 자세를 고릅니다.
+  - `"desk"`: 카운터·책상 **뒤에 앉아 상반신만** 올라온 모습(위쪽 대표석). 아랫도리는 가구에 가려집니다.
+  - `"chair"`: 사무용 의자에 **등을 보이고 앉아** 모니터를 보는 뒷모습(채티·츄츄 자리).
+  - 값이 없으면 예전처럼 서 있는 전신 인형으로 표시됩니다.
+- `assets/*-cut.png` 는 투명 PNG면 되고, **세로로 긴 캔버스도 그대로** 씁니다(폭만 정해지고 높이는 그림 비율대로). `pose` 별 기본 폭은 `style.css` 의 `--fig-w`(무대 폭 기준 `cqi`)에서 조절합니다.
+- 앉은 자세에서는 이름표가 머리 위에 떠서 얼굴을 가리지 않고, 좁은 화면에서는 이름만 남는 작은 이름표로 바뀝니다.
+- 빈자리를 채우려면 `"open": true` 를 지우고 `name` · `role` · `avatar` · `accent` 를 채우면 됩니다. `seat.pose` 도 같이 넣어 주면 앉은 모습으로 나옵니다.
 - `"open": true` 인 자리는 화면에 `+ 합류 대기` 로 보입니다.
 
 ## 시간대별 배경 (KST)

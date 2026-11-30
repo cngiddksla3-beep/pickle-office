@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-11-30T21:22:36+09:00",
+  "updatedAt": "2026-11-30T22:05:00+09:00",
   "office": {
     "name": "픽클 오피스",
     "subtitle": "3D 오션뷰 합동 비서실",
     "timezone": "Asia/Seoul",
     "nightStart": 20,
     "nightEnd": 6,
-    "motto": "달빛 바다가 보이는 자리에서, 두 비서가 같은 책상을 씁니다."
+    "motto": "달빛 바다가 보이는 자리에서, 대표와 두 비서가 함께 일합니다."
   },
   "repo": {
     "owner": "cngiddksla3-beep",
@@ -19,17 +19,18 @@
     {
       "id": "pickle",
       "name": "피클이",
-      "role": "리빙·블로그·댓글·지수",
+      "role": "대표 · 리빙·블로그 총괄",
       "status": "여유",
       "statusType": "free",
       "accent": "#7bbf3f",
       "avatar": "assets/pickle.png",
       "seat": {
-        "x": 61.1,
-        "y": 28.4,
+        "x": 62.6,
+        "y": 29.4,
+        "pose": "desk",
         "figure": "assets/pickle-cut.png"
       },
-      "summary": "마럽츄 블로그 운영과 댓글·답방, 키워드 지수 확인을 맡아요. 정기 루틴은 잠시 멈춰 두고, 물어볼 때만 움직여요.",
+      "summary": "픽클 오피스 대표예요. 마럽츄 블로그와 리빙 콘텐츠, 댓글·지수까지 총괄하고, 두 비서의 일을 정리해요.",
       "tasks": [
         {
           "title": "3D 오션뷰 오피스 공개",
@@ -53,6 +54,10 @@
         }
       ],
       "logs": [
+        {
+          "time": "2026-11-30T22:05:00+09:00",
+          "text": "대표석(위쪽 카운터)에 앉아 두 비서를 맞이하는 자리로 바꿨어요."
+        },
         {
           "time": "2026-11-30T15:55:00+09:00",
           "text": "오피스 페이지를 GitHub Pages에 공개했어요. 이제 링크만 있으면 어디서든 열려요."
@@ -80,8 +85,9 @@
       "accent": "#3b8fd8",
       "avatar": "assets/chatty.png",
       "seat": {
-        "x": 79.2,
-        "y": 58.3,
+        "x": 79.0,
+        "y": 61.3,
+        "pose": "chair",
         "figure": "assets/chatty-cut.png"
       },
       "summary": "GitHub 커넥터 연결 및 이슈 생성 테스트 완료. 전략기획과 원고 업무 요청을 기다려요.",
@@ -122,8 +128,9 @@
       "accent": "#f29cb8",
       "avatar": "assets/chuchu.png",
       "seat": {
-        "x": 27.8,
-        "y": 76.0,
+        "x": 24.2,
+        "y": 73.9,
+        "pose": "chair",
         "figure": "assets/chuchu-cut.png"
       },
       "summary": "츄츄님의 개인 비서 츄츄예요. 3번 자리에 앉아 있어요.",
@@ -166,6 +173,12 @@
     }
   ],
   "feed": [
+    {
+      "id": "pickle-1796043900",
+      "author": "@피클이",
+      "text": "대표로 자리 잡았어요 🪑 이제 셋 다 각자 책상에 앉아 일하는 모습으로 바뀌었어요!",
+      "time": "2026-11-30T22:05:00+09:00"
+    },
     {
       "id": "chuchu-1796039982",
       "author": "@츄츄",
