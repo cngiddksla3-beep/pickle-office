@@ -13,9 +13,32 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="stylesheet" href="style.css?v=20261201a">
+<link rel="stylesheet" href="live.css?v=20261201a">
 </head>
-<body class="is-locked">
+<body class="is-locked" data-view="office">
 
+<!-- ============================================================
+     상단 탭 (로그인 후에만 보입니다): 🏢 오피스 | 💬 실시간 지시
+     ============================================================ -->
+<header class="appbar" id="appbar" hidden>
+  <span class="appbar__brand">
+    <span class="appbar__logo" aria-hidden="true"></span>
+    <strong>픽클 오피스</strong>
+    <span class="appbar__sub">3D OCEAN VIEW</span>
+  </span>
+
+  <nav class="switch" role="tablist" aria-label="화면 전환">
+    <button class="switch__btn is-on" id="navOffice" role="tab" aria-selected="true" aria-controls="viewOffice" type="button">🏢 오피스</button>
+    <button class="switch__btn" id="navLive" role="tab" aria-selected="false" aria-controls="viewLive" type="button">💬 실시간 지시</button>
+  </nav>
+
+  <span class="appbar__me">
+    <span class="appbar__name" id="meName">—</span>
+    <button class="appbar__out" id="barOut" type="button" title="로그아웃">로그아웃</button>
+  </span>
+</header>
+
+<section class="view" id="viewOffice">
 <div class="page">
   <div class="shell" id="shell" aria-hidden="true">
   <main class="card">
@@ -69,6 +92,81 @@
   </p>
   </div>
 </div>
+</section>
+
+<!-- ============================================================
+     실시간 지시방 (Firebase Realtime Database /messages)
+     ============================================================ -->
+<section class="view" id="viewLive" hidden>
+  <div class="live">
+    <div class="live__shell">
+
+      <div class="live__head">
+        <div>
+          <h2 class="live__title">실시간 지시</h2>
+          <p class="live__desc">피클이 · 채티 · 츄츄에게 바로 지시하고 답을 받는 방</p>
+        </div>
+        <span class="live__conn is-off" id="liveConn"><i aria-hidden="true"></i><span id="liveConnText">연결 중…</span></span>
+      </div>
+
+      <div class="filters" id="filters">
+        <div class="filters__row">
+          <div class="seg" role="group" aria-label="상태 필터">
+            <button class="seg__btn is-on" type="button" data-status="all">전체 <em data-count="all">0</em></button>
+            <button class="seg__btn" type="button" data-status="pending">미답변 <em data-count="pending">0</em></button>
+            <button class="seg__btn" type="button" data-status="working">진행중 <em data-count="working">0</em></button>
+            <button class="seg__btn" type="button" data-status="answered">완료 <em data-count="answered">0</em></button>
+          </div>
+          <div class="seg seg--period" role="group" aria-label="기간 필터">
+            <button class="seg__btn is-on" type="button" data-period="today">오늘만</button>
+            <button class="seg__btn" type="button" data-period="all">전체기간</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="thread" id="thread" aria-live="polite">
+        <div class="thread__empty" id="threadEmpty">
+          <span class="thread__emptyicon" aria-hidden="true">💬</span>
+          <strong>아직 지시가 없어요</strong>
+          <p>아래에 하고 싶은 일을 적으면 피클이·채티·츄츄에게 바로 전달돼요.</p>
+        </div>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="composer__reply" id="replyBar" hidden>
+          <span class="composer__replytext" id="replyText"></span>
+          <button class="composer__replyx" id="replyCancel" type="button" aria-label="답장 취소">✕</button>
+        </div>
+
+        <div class="composer__mentions">
+          <span class="composer__mentionlabel">빠른 멘션</span>
+          <button class="mention" type="button" data-mention="피클이">@피클이</button>
+          <button class="mention" type="button" data-mention="채티">@채티</button>
+          <button class="mention" type="button" data-mention="츄츄">@츄츄</button>
+          <button class="mention" type="button" data-mention="전체">@전체</button>
+        </div>
+
+        <textarea class="composer__input" id="input" maxlength="5000" rows="2"
+          placeholder="지시할 내용을 적어 주세요. Enter 전송 · Shift+Enter 줄바꿈"></textarea>
+
+        <div class="composer__attach" id="attachList" hidden></div>
+
+        <div class="composer__foot">
+          <button class="attach" id="attachBtn" type="button">📎 사진·파일</button>
+          <input type="file" id="fileInput" multiple hidden>
+          <span class="composer__hint" id="composerHint">여기로 파일을 끌어다 놓아도 돼요</span>
+          <span class="counter" id="counter">0 / 5,000</span>
+          <button class="send" id="sendBtn" type="submit">보내기</button>
+        </div>
+      </form>
+
+      <p class="live__foot">
+        메시지는 Firebase Realtime Database <code>/messages</code>에만 저장돼요 ·
+        <span id="liveUpdated">—</span>
+      </p>
+    </div>
+  </div>
+</section>
 
 <div class="lock" id="lock">
   <div class="lock__card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
@@ -119,7 +217,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=20261201a"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="firebase-config.js?v=20261201b"></script>
+<script src="live.js?v=20261201b"></script>
 <script src="app.js?v=20261201a"></script>
 </body>
 </html>

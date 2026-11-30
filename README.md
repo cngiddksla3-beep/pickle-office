@@ -77,3 +77,53 @@ assets/*-cut.png         배경이 제거된 전신 컷(좌석 위 인형)
 
 ## 배포
 `main` 브랜치 루트(/)를 GitHub Pages 소스로 사용합니다. `.nojekyll` 이 있어 Jekyll 처리를 건너뜁니다.
+
+## 🔒 로그인 잠금 + 💬 실시간 지시방
+
+주소: https://cngiddksla3-beep.github.io/pickle-office/ (검색 노출 방지 `noindex`)
+
+### 로그인 잠금 (Google)
+- Firebase 프로젝트 **`pickle-office-chuchu`** 하나로 오피스와 지시방을 함께 보호합니다.
+- 페이지를 열면 잠금 화면이 먼저 보이고, 허용된 계정(`cngiddksla3@gmail.com`)으로 구글 로그인해야 오피스가 열립니다.
+- 허용 계정은 `firebase-config.js` 의 `FIREBASE_ALLOWED_EMAIL` / `PICKLE_ALLOWED_EMAILS` 한 곳에 있습니다.
+- 화면 잠금은 겉모습일 뿐이고, 실제 데이터는 서버 규칙으로 잠깁니다.
+
+### 상단 탭
+로그인하면 상단 가운데에 `🏢 오피스` | `💬 실시간 지시` 탭이 생깁니다. 오른쪽 위 `로그아웃` 으로 나갑니다.
+
+### 백엔드 두 가지
+| 용도 | 제품 | 위치 | 규칙 |
+|---|---|---|---|
+| 오피스 상태·공유 메모 | Cloud Firestore | `office/state` | 로그인한 `cngiddksla3@gmail.com` 만 |
+| 지시방 메시지 | Realtime Database | `/messages` | `auth.token.email == 'cngiddksla3@gmail.com'` 만 읽기/쓰기 |
+
+- Realtime Database 주소: `https://pickle-office-chuchu-default-rtdb.asia-southeast1.firebasedatabase.app` (싱가포르)
+- 확인: 로그인 없이 `/messages.json` 을 열면 `Permission denied` (401)
+
+### `/messages` 스키마
+```jsonc
+{
+  "sender": "추향아",              // 보낸 사람 표시 이름
+  "senderId": "<firebase uid>",
+  "target": "피클이",              // 전체 | 피클이 | 채티 | 츄츄 | ""(없음)
+  "mentions": ["피클이"],           // 본문의 @멘션 목록
+  "text": "본문 (최대 5,000자)",
+  "attachments": [                 // 이미지·파일 (base64 data URL, 개당 800KB·합계 2MB까지)
+    { "name": "사진.png", "type": "image/png", "size": 12345, "dataUrl": "data:image/png;base64,..." }
+  ],
+  "replyTo": { "id": "-Nx…", "sender": "피클이", "text": "원문 앞부분" },  // 없으면 null
+  "status": "pending",             // pending(미답변) | working(진행중) | answered(완료)
+  "createdAt": 1700000000000,      // 서버 타임스탬프(ms)
+  "createdAtISO": "2026-11-30T13:00:00.000Z",
+  "editedAt": "..."                // 수정했을 때만. 있으면 (수정됨) 표시
+}
+```
+
+- **상태 배지**를 누르면 `미답변 → 진행중 → 완료 → 미답변` 순으로 바뀝니다.
+- **수정·삭제**는 아직 `pending` 인 메시지에서만 보입니다. 수정하면 `editedAt` 이 남아 `(수정됨)` 이 붙습니다.
+- 필터 바(상태·기간)는 스크롤해도 위에 고정되고, 탭을 열면 항상 최신 메시지로 내려갑니다.
+- 입력창은 `Enter` 전송 / `Shift+Enter` 줄바꿈, 5,000자 카운터, 빠른 `@멘션`, 사진·파일 첨부(끌어다 놓기 포함).
+
+### 5분 감시(예약 작업) — 아직 등록 전
+`/messages` 를 5분마다 확인해 `status != "answered"` 이고 `@피클이` 또는 `@전체` 인 메시지를 처리하고,
+답장을 `POST` 한 뒤 원문 `status` 를 `"answered"` 로 `PATCH` 하는 예약 작업은 **아직 등록하지 않았습니다**.
