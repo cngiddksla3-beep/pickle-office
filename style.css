@@ -1079,3 +1079,129 @@ body.is-locked { overflow: hidden; }
   .kv__row { grid-template-columns: 1fr auto; }
   .kv__k { grid-column: 1 / -1; }
 }
+
+/* ===========================================================
+   Lock screen · Google sign-in gate
+   지정된 구글 계정으로 로그인하기 전에는 오피스를 뿌옇게 가립니다.
+   =========================================================== */
+
+.shell { transition: filter .55s ease, transform .55s ease; }
+
+body.is-locked .shell {
+  filter: blur(22px) saturate(.8) brightness(.72);
+  transform: scale(1.035);
+  pointer-events: none;
+  user-select: none;
+}
+body.is-locked .page { pointer-events: none; }
+body.is-locked .page__foot { opacity: 0; pointer-events: none; }
+
+.lock {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 28px);
+  background:
+    radial-gradient(90% 70% at 50% 12%, rgba(30, 48, 68, .55) 0%, transparent 72%),
+    radial-gradient(80% 60% at 50% 112%, rgba(66, 44, 26, .55) 0%, transparent 72%),
+    rgba(9, 7, 5, .58);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: lockFade .45s ease both;
+}
+.lock[hidden] { display: none; }
+@keyframes lockFade { from { opacity: 0; } to { opacity: 1; } }
+
+.lock__card {
+  width: min(432px, 100%);
+  padding: clamp(26px, 5vw, 34px) clamp(20px, 5vw, 30px) 22px;
+  text-align: center;
+  color: #f7f1e6;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 248, 236, .18);
+  background: linear-gradient(180deg, rgba(32, 27, 23, .87) 0%, rgba(17, 14, 11, .93) 100%);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .08);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.lock__icon {
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  font-size: 24px;
+  border-radius: 16px;
+  background: rgba(255, 248, 236, .08);
+  border: 1px solid rgba(255, 248, 236, .14);
+}
+.lock__title { margin: 0 0 9px; font-size: clamp(17px, 4.6vw, 20.5px); font-weight: 800; letter-spacing: -.01em; line-height: 1.35; }
+.lock__desc { margin: 0 0 22px; font-size: 13px; line-height: 1.65; color: rgba(247, 241, 230, .66); word-break: keep-all; }
+.lock__desc b { color: rgba(247, 241, 230, .88); font-weight: 700; }
+
+.lock__google {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #3c4043;
+  background: #fff;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, .8);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.lock__google:hover { background: #fffdf7; transform: translateY(-1px); }
+.lock__google:active { transform: translateY(0); }
+.lock__google:disabled { opacity: .6; cursor: default; transform: none; }
+.lock__g { width: 18px; height: 18px; flex: none; }
+
+.lock__status { margin: 14px 0 0; font-size: 12px; line-height: 1.6; color: #ffb7aa; word-break: keep-all; }
+.lock__status.is-info { color: rgba(247, 241, 230, .72); }
+
+.lock__out {
+  margin-top: 12px;
+  padding: 9px 15px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgba(247, 241, 230, .88);
+  background: rgba(255, 248, 236, .09);
+  border: 1px solid rgba(255, 248, 236, .2);
+  border-radius: 11px;
+  cursor: pointer;
+}
+.lock__out[hidden] { display: none; }
+.lock__foot { margin: 20px 0 0; font-size: 10.5px; letter-spacing: .06em; color: rgba(247, 241, 230, .34); }
+
+/* footer: who is signed in, and a way out */
+.page__out {
+  margin-left: 2px;
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(247, 240, 228, .72);
+  background: rgba(247, 240, 228, .1);
+  border: 1px solid rgba(247, 240, 228, .18);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.page__out:hover { background: rgba(247, 240, 228, .18); }
+.page__out[hidden] { display: none; }
+
+@media (max-width: 620px) {
+  body.is-locked .shell { filter: blur(16px) saturate(.8) brightness(.7); }
+  .lock__card { border-radius: 22px; }
+  .lock__icon { width: 46px; height: 46px; font-size: 21px; margin-bottom: 13px; }
+}

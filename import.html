@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>픽클 오피스 · 데이터 옮기기 (임시)</title>
+<style>
+  body { font-family: -apple-system, "Malgun Gothic", "Noto Sans KR", sans-serif; background:#15120f; color:#f4eee3; margin:0; padding:28px; }
+  .box { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 19px; margin: 0 0 6px; }
+  p.lead { color:#b8a894; font-size:13px; line-height:1.6; margin:0 0 20px; }
+  button { font: inherit; font-size:14px; font-weight:700; padding:11px 16px; border-radius:11px; border:1px solid rgba(255,248,236,.2); background: rgba(255,248,236,.1); color:#f4eee3; cursor:pointer; }
+  button.primary { background:#fff; color:#2b2620; border-color:#fff; }
+  button:disabled { opacity:.45; cursor:default; }
+  textarea { width:100%; min-height:180px; margin-top:14px; padding:12px; border-radius:12px; border:1px solid rgba(255,248,236,.18); background:#0e0c0a; color:#e8dfd0; font-family: ui-monospace, Menlo, monospace; font-size:11.5px; line-height:1.5; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  pre#log { white-space:pre-wrap; font-size:12px; line-height:1.6; color:#a6e39a; background:#0e0c0a; border:1px solid rgba(255,248,236,.12); border-radius:12px; padding:12px; min-height:60px; }
+  .who { font-size:12.5px; color:#cfc3b0; margin: 0 0 16px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>픽클 오피스 · 데이터 옮기기 (임시 페이지)</h1>
+  <p class="lead">지금 공개된 상태 파일을 Firestore <code>office/state</code> 문서로 한 번만 옮기는 페이지입니다. 옮긴 뒤 이 페이지는 삭제됩니다.</p>
+  <p class="who" id="who">로그인 확인 중…</p>
+
+  <div class="row">
+    <button class="primary" id="signIn" type="button">Google 계정으로 로그인</button>
+    <button id="fetchSeed" type="button" disabled>공개 상태 파일 불러오기</button>
+    <button class="primary" id="save" type="button" disabled>Firestore에 저장</button>
+  </div>
+
+  <textarea id="json" placeholder="불러오기에 실패하면 여기에 office-state.json 내용을 붙여넣으세요."></textarea>
+  <pre id="log"></pre>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js?v=20261201a"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const logEl = $("#log");
+  const whoEl = $("#who");
+  const jsonEl = $("#json");
+  const signInBtn = $("#signIn");
+  const fetchBtn = $("#fetchSeed");
+  const saveBtn = $("#save");
+  const ALLOWED = (window.FIREBASE_ALLOWED_EMAIL || "").toLowerCase();
+
+  function log(msg) {
+    logEl.textContent += (logEl.textContent ? "\n" : "") + msg;
+  }
+
+  if (!window.FIREBASE_CONFIG || !window.FIREBASE_CONFIG.apiKey) {
+    whoEl.textContent = "firebase-config.js 가 비어 있습니다.";
+    return;
+  }
+
+  const app = firebase.initializeApp(window.FIREBASE_CONFIG);
+  const auth = app.auth();
+  const db = app.firestore();
+
+  auth.onAuthStateChanged((user) => {
+    const ok = user && (user.email || "").toLowerCase() === ALLOWED;
+    whoEl.textContent = user
+      ? `로그인: ${user.email}` + (ok ? " (허용된 계정)" : " (허용되지 않은 계정)")
+      : "로그인되지 않았습니다.";
+    signInBtn.hidden = !!user;
+    fetchBtn.disabled = !ok;
+    saveBtn.disabled = !ok;
+    log(ok ? "로그인 확인 완료 · 이제 데이터를 옮길 수 있습니다." : "허용된 계정으로 로그인해야 저장할 수 있습니다.");
+  });
+
+  signInBtn.addEventListener("click", async () => {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try {
+      await auth.signInWithPopup(provider);
+    } catch (err) {
+      log("로그인 실패: " + (err && err.code ? err.code : err));
+    }
+  });
+
+  fetchBtn.addEventListener("click", async () => {
+    fetchBtn.disabled = true;
+    try {
+      const res = await fetch("data/office-state.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+      JSON.parse(text);
+      jsonEl.value = text;
+      log(`불러왔습니다 · ${text.length.toLocaleString()}자`);
+    } catch (err) {
+      log("불러오기 실패(" + err.message + ") · 아래 칸에 직접 붙여넣어 주세요");
+    } finally {
+      fetchBtn.disabled = false;
+    }
+  });
+
+  saveBtn.addEventListener("click", async () => {
+    let data;
+    try {
+      data = JSON.parse(jsonEl.value);
+    } catch (err) {
+      log("JSON 형식이 아닙니다: " + err.message);
+      return;
+    }
+    if (!data || !Array.isArray(data.members)) {
+      log("members 배열이 없습니다. 상태 파일이 맞는지 확인해 주세요.");
+      return;
+    }
+    saveBtn.disabled = true;
+    try {
+      data.updatedAt = data.updatedAt || new Date().toISOString();
+      await db.collection("office").doc("state").set(data);
+      const check = await db.collection("office").doc("state").get();
+      log(`저장 완료 · exists=${check.exists} · members=${(check.data().members || []).length} · feed=${(check.data().feed || []).length}`);
+    } catch (err) {
+      log("저장 실패: " + (err && err.code ? err.code + " / " : "") + (err && err.message ? err.message : err));
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

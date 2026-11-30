@@ -6,24 +6,22 @@
 (function () {
   "use strict";
 
-  const STATE_URL = "data/office-state.json";
   const POLL_MS = 30000;
   const LOCAL_KEY = "pickleOffice.local.v3";
   const TZ = "Asia/Seoul";
+  const ALLOWED_EMAIL = (window.FIREBASE_ALLOWED_EMAIL || "cngiddksla3@gmail.com").toLowerCase();
+  const COL = "office";
+  const DOC = "state";
 
   /* ---------------------------------------------------------- fallback
-     Used only when the JSON cannot be fetched (e.g. file:// preview).
-     Keep it tiny: the real data always lives in data/office-state.json. */
+     Public-safe shell only. The real data lives in Firestore (office/state)
+     and is readable only by the signed-in owner account, so nothing private
+     may ever be written here or into the repo. */
   const FALLBACK = {
     updatedAt: null,
-    office: { name: "픽클 오피스", subtitle: "3D 오션뷰 합동 비서실", nightStart: 20, nightEnd: 6 },
-    repo: { owner: "cngiddksla3-beep", name: "pickle-office", branch: "main", pagesUrl: "https://cngiddksla3-beep.github.io/pickle-office/", statePath: "data/office-state.json" },
-    members: [
-      { id: "pickle", name: "피클이", role: "리빙·블로그·댓글·지수", status: "여유", statusType: "free", accent: "#7bbf3f", avatar: "assets/pickle.png", seat: { x: 61.1, y: 28.4, figure: "assets/pickle-cut.png" }, summary: "상태 파일을 불러오지 못했어요. data/office-state.json 을 확인해 주세요." },
-      { id: "chatty", name: "채티", role: "ChatGPT · 전략기획·원고", status: "업무 중", statusType: "busy", accent: "#3b8fd8", avatar: "assets/chatty.png", seat: { x: 79.2, y: 58.3, figure: "assets/chatty-cut.png" }, summary: "상태 파일을 불러오지 못했어요." },
-      { id: "seat-3", name: "츄츄", role: "개인 비서 · 일정·생활·업무", status: "여유", statusType: "free", accent: "#f29cb8", avatar: "assets/chuchu.png", seat: { x: 27.8, y: 76, figure: "assets/chuchu-cut.png" }, summary: "상태 파일을 불러오지 못했어요." },
-      { id: "seat-4", name: "합류 대기", role: "친구·가족 픽클", status: "대기", statusType: "wait", accent: "#8c6fbd", open: true, seat: { x: 60, y: 83 }, summary: "비어 있는 자리예요." }
-    ],
+    office: { name: "픽클 오피스", subtitle: "3D 오션뷰 합동 비서실", timezone: TZ, nightStart: 20, nightEnd: 6 },
+    repo: { owner: "cngiddksla3-beep", name: "pickle-office", branch: "main", pagesUrl: "https://cngiddksla3-beep.github.io/pickle-office/" },
+    members: [],
     feed: []
   };
 
@@ -53,6 +51,16 @@
   const panelStatus = $("#panelStatus");
   const footRepo = $("#footRepo");
   const footUpdated = $("#footUpdated");
+  const shellEl = $("#shell");
+  const lockEl = $("#lock");
+  const lockTitle = $("#lockTitle");
+  const lockDesc = $("#lockDesc");
+  const lockGoogle = $("#lockGoogle");
+  const lockGoogleLabel = $("#lockGoogleLabel");
+  const lockStatus = $("#lockStatus");
+  const lockOut = $("#lockOut");
+  const footUser = $("#footUser");
+  const footOut = $("#footOut");
 
   /* ---------------------------------------------------------- state */
   let state = null;
@@ -158,7 +166,7 @@
   }
 
   function statePath() {
-    return (state && state.repo && state.repo.statePath) || "data/office-state.json";
+    return "office/state";
   }
 
   function escapeAttr(s) { return esc(s).replace(/\n/g, "&#10;"); }
@@ -516,7 +524,7 @@
             </span>
             <span class="${chipClass(t.state)}">${esc(t.state || "메모")}</span>
           </li>`).join("")}</ul>`
-      : `<p class="empty">아직 등록된 업무가 없어요. <code>${esc(statePath())}</code>의 <code>members[]</code>에 넣으면 여기에 보여요.</p>`;
+      : `<p class="empty">아직 등록된 업무가 없어요. Firestore <code>${esc(statePath())}</code> 의 <code>members[]</code>에 넣으면 여기에 보여요.</p>`;
 
     const logHtml = logs.length
       ? `<ul class="logs">${logs.map((l) => `
@@ -532,7 +540,7 @@
       ? `<div class="block">
            <div class="block__head"><h3>이 자리 쓰는 법</h3></div>
            <div class="summary-card">
-             <code>${esc(statePath())}</code> 의 <code>members</code> 에서 이 항목(<code>${esc(m.id)}</code>)을 찾아
+             Firestore <code>${esc(statePath())}</code> 의 <code>members</code> 에서 이 항목(<code>${esc(m.id)}</code>)을 찾아
              <b>name</b>(이름) · <b>role</b>(역할) · <b>avatar</b>(이미지 경로) · <b>accent</b>(강조색)만 채우고
              <code>"open": true</code> 를 지우면 바로 앉아요.
              좌표는 <code>seat.x</code> / <code>seat.y</code> (화면 기준 %)로 바꿀 수 있어요.
@@ -596,33 +604,28 @@
           <textarea id="feedText" placeholder="예) 오후 4시에 12월 키워드 회의하고, 5시까지 원고 초안 두 개 맞춰볼게요."></textarea>
           <div class="composer__actions">
             <button class="btn btn--primary" type="button" data-act="post-local">남기기</button>
-            <button class="btn" type="button" data-act="copy-pending">GitHub 반영용으로 복사</button>
-            <button class="btn btn--ghost" type="button" data-act="open-editor">GitHub에서 파일 열기</button>
-            <span class="composer__hint">${pendingCount ? `아직 안 올라간 메모 ${pendingCount}개` : "이 페이지는 읽기 전용 · 남기면 미리보기로 저장"}</span>
+            <span class="composer__hint">${pendingCount ? `아직 저장되지 않은 메모 ${pendingCount}개` : "남기면 Firestore에 바로 저장돼요"}</span>
           </div>
         </div>
 
         <div class="syncbar">
-          <strong>같이 쓰는 방법</strong> — 이 페이지는 <code>${esc(statePath())}</code> 하나만 읽어요.
-          남긴 메모는 이 브라우저에만 저장되니, 위 버튼으로 복사해 채티(ChatGPT)에게 붙여넣거나 GitHub에서 직접 커밋하면
-          두 비서가 같은 메모를 봅니다.
+          <strong>같이 쓰는 방법</strong> — 비서실 상태는 Cloud Firestore의 <code>${esc(statePath())}</code> 문서 하나예요.
+          여기서 남긴 메모는 바로 저장되고, 30초마다 자동으로 새로고침됩니다.
           <span class="syncbar__status" id="syncStatus">마지막 확인 ${lastCheck ? esc(fmtTime(lastCheck.toISOString())) : "—"}</span>
         </div>
       </div>`;
   }
 
-  /* --- connect tab markup --- */
+  /* --- usage tab markup --- */
   function connectTab() {
     const repo = repoUrl();
     const site = pagesUrl();
-    const branch = (state && state.repo && state.repo.branch) || "main";
-    const prompt = buildPrompt();
 
     return `
       <div class="tabpane">
         <p class="connect-lead">
-          채티(ChatGPT)가 이 오피스의 같은 책상을 쓰려면 <b>같은 GitHub 저장소</b>를 보게 하면 돼요.
-          피클이도 채티도 <code>${esc(statePath())}</code> 하나만 고치니까, 누가 고치든 30초 안에 여기 화면에 반영됩니다.
+          이 페이지는 <b>지정된 구글 계정</b>으로 로그인한 사람에게만 열려요. 업무·기록·공유 메모는
+          <b>Cloud Firestore</b>의 <code>office/state</code> 문서 하나에 있고, 페이지 소스나 공개 파일에는 남지 않습니다.
         </p>
 
         <div class="kv">
@@ -637,62 +640,22 @@
             <button class="btn btn--ghost" type="button" data-act="copy" data-copy="${escapeAttr(repo)}">복사</button>
           </div>
           <div class="kv__row">
-            <span class="kv__k">상태 파일</span>
-            <span class="kv__v">${esc(statePath())} <span style="color:#a08c77;font-weight:600;">(${esc(branch)})</span></span>
-            <button class="btn btn--ghost" type="button" data-act="open-editor">열기</button>
+            <span class="kv__k">데이터</span>
+            <span class="kv__v">Firestore <code>office/state</code></span>
           </div>
         </div>
 
         <div class="block">
-          <div class="block__head"><h3>연결 순서</h3></div>
+          <div class="block__head"><h3>사용 방법</h3></div>
           <ol class="steps">
-            <li>ChatGPT에서 <b>설정 → 커넥터(Connectors) → GitHub</b>를 연결하고, 저장소 <code>${esc((state.repo && state.repo.name) || "pickle-office")}</code> 를 선택해요. (읽기 + 쓰기)</li>
-            <li>아래 프롬프트를 그대로 붙여넣어 채티에게 이 방의 규칙을 알려줘요.</li>
-            <li>채티가 커밋하면 이 페이지가 30초 안에 새 내용을 받아요. 급하면 새로고침 한 번이면 돼요.</li>
-            <li>커넥터를 못 쓰는 환경이면, 채티가 만든 JSON을 <b>GitHub에서 파일 열기</b>로 붙여넣고 커밋해도 결과는 같아요.</li>
+            <li>처음 열면 오피스가 뿌옇게 가려지고 🔒 잠금 화면이 떠요.</li>
+            <li><b>Google 계정으로 로그인</b>을 누르고 <b>cngiddksla3@gmail.com</b> 을 고르면 오피스가 선명하게 열립니다.</li>
+            <li>다른 구글 계정이면 다시 잠기고, 그 자리에서 계정을 바꿀 수 있어요.</li>
+            <li>공유 메모의 <b>남기기</b>는 Firestore에 바로 저장되고 30초마다 새로고침됩니다.</li>
+            <li>업무·기록을 고치려면 Firebase Console → Firestore → <code>office/state</code> 문서를 수정해요.</li>
           </ol>
         </div>
-
-        <div class="prompt-box">
-          <div class="prompt-box__head">
-            <h3>채티에게 줄 프롬프트</h3>
-            <button class="btn" type="button" data-act="copy" data-copy="${escapeAttr(prompt)}">프롬프트 복사</button>
-          </div>
-          <pre class="prompt" id="promptText">${esc(prompt)}</pre>
-        </div>
       </div>`;
-  }
-
-  function buildPrompt() {
-    const repo = repoUrl();
-    const site = pagesUrl();
-    const p = statePath();
-    const branch = (state && state.repo && state.repo.branch) || "main";
-
-    return `너는 '픽클 오피스' 합동 비서실의 채티(ChatGPT)야. 아래 저장소를 GitHub 커넥터로 연결해서 써.
-
-저장소: ${repo}
-브랜치: ${branch}
-공유 상태 파일: ${p}
-화면: ${site}
-
-[규칙]
-1) ${p} 하나가 비서실의 유일한 상태야. 다른 파일에 상태를 만들지 마.
-2) 구조:
-   - updatedAt: ISO 8601 (+09:00)
-   - members[]: {id, name, role, status, statusType(free|busy|wait|away), accent, avatar, seat{x,y,figure}, summary, tasks[{title,state,note}], logs[{time,text}]}
-   - feed[]: {id, author, text, time}  ← 최신이 위
-3) 네 항목은 id가 "chatty" 야. 일이 끝나면 그 항목의 status / statusType / summary / tasks / logs 를 갱신해.
-4) 새 소식은 feed 맨 앞에 넣어. id는 "chatty-<유닉스타임>" 형식으로 새로 만들고, 기존 id는 절대 바꾸지 마.
-5) updatedAt 을 현재 시각(Asia/Seoul, ISO)으로 바꿔.
-6) 커밋 메시지: "office: <한 줄 요약>"
-7) JSON 문법을 깨지 마(주석 금지, 마지막 쉼표 금지). 키 이름과 순서는 그대로 둬.
-8) avatar / figure 경로와 seat 좌표는 네가 바꾸지 마. (자리 이동은 피클이가 해)
-9) 토큰·비밀번호 같은 비밀값은 이 파일에 절대 쓰지 마.
-10) 사람이 feed에 "@나"로 남긴 메모가 있으면 먼저 읽고, 답이 필요하면 "@채티"로 feed에 남겨.
-
-[지금 할 일]
-${p} 를 읽고 네 항목과 feed를 최신으로 맞춰줘. 바뀐 게 없으면 "변경 없음"이라고만 알려줘.`;
   }
 
   /* ---------------------------------------------------------- panel wiring */
@@ -710,42 +673,33 @@ ${p} 를 읽고 네 항목과 feed를 최신으로 맞춰줘. 바뀐 게 없으�
       return;
     }
 
-    if (act === "open-editor") {
-      const url = `${repoUrl()}/edit/${(state && state.repo && state.repo.branch) || "main"}/${statePath()}`;
-      window.open(url, "_blank", "noopener");
-      toast("GitHub 편집 화면을 새 탭으로 열었어요");
-      return;
-    }
-
     if (act === "post-local") {
       const ta = panelBody.querySelector("#feedText");
       const sel = panelBody.querySelector("#feedAuthor");
       const text = ta ? ta.value.trim() : "";
       if (!text) { toast("남길 내용을 적어 주세요"); if (ta) ta.focus(); return; }
+      if (!fb.ready || !currentUser) { toast("로그인한 상태에서만 남길 수 있어요"); return; }
       const entry = {
-        id: `local-${Date.now()}`,
+        id: `memo-${Date.now()}`,
         author: sel ? sel.value : "@나",
         text,
         time: nowIso()
       };
-      local.pending.unshift(entry);
-      writeLocal();
-      renderPanelBody(m);
-      toast("이 브라우저에 저장했어요 · GitHub에 올리면 모두에게 보여요");
-      return;
-    }
-
-    if (act === "copy-pending") {
-      const pending = local.pending.slice();
-      if (!pending.length) {
-        toast("아직 올릴 메모가 없어요. 먼저 '남기기'를 눌러 주세요");
-        return;
+      btn.disabled = true;
+      try {
+        const ref = fb.db.collection(COL).doc(DOC);
+        const snap = await ref.get();
+        const feed = (snap.exists && Array.isArray(snap.data().feed)) ? snap.data().feed : [];
+        await ref.set({ feed: [entry, ...feed], updatedAt: nowIso() }, { merge: true });
+        toast("저장했어요 · 모두에게 보여요");
+        await loadState(false);
+        renderPanelBody(m);
+      } catch (err) {
+        console.warn("[office] memo write failed", err);
+        toast("저장하지 못했어요 · 잠시 후 다시 시도해 주세요");
+      } finally {
+        btn.disabled = false;
       }
-      const payload = {
-        instruction: `${repoUrl()} 의 ${statePath()} 파일에서 feed 배열 맨 앞에 아래 항목들을 추가하고 updatedAt 을 현재 시각으로 바꾼 뒤 커밋해줘. JSON 문법과 기존 id는 그대로 유지해.`,
-        entries: pending.slice().reverse()
-      };
-      await copyText(JSON.stringify(payload, null, 2), "복사했어요 · 채티에게 붙여넣으면 반영돼요");
       return;
     }
 
@@ -755,12 +709,142 @@ ${p} 를 읽고 네 항목과 feed를 최신으로 맞춰줘. 바뀐 게 없으�
     }
   }
 
+  /* ---------------------------------------------------------- auth gate
+     Firestore data is readable only by the owner account, so the gate here is
+     about presentation first: until a verified session exists, the office stays
+     blurred and no data is requested at all. */
+  const fb = { auth: null, db: null, ready: false };
+  let currentUser = null;
+  let pollTimer = null;
+
+  function initFirebase() {
+    const cfg = window.FIREBASE_CONFIG;
+    if (!window.firebase || !cfg || !cfg.apiKey || !cfg.projectId) return false;
+    try {
+      const app = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(cfg);
+      fb.auth = app.auth();
+      fb.db = app.firestore();
+      fb.ready = true;
+    } catch (err) {
+      console.warn("[office] Firebase init failed", err);
+      fb.ready = false;
+    }
+    return fb.ready;
+  }
+
+  function setLockStatus(msg, tone) {
+    if (!msg) {
+      lockStatus.hidden = true;
+      lockStatus.textContent = "";
+      lockStatus.classList.remove("is-info");
+      return;
+    }
+    lockStatus.hidden = false;
+    lockStatus.textContent = msg;
+    lockStatus.classList.toggle("is-info", tone === "info");
+  }
+
+  function showLock(reason, email) {
+    state = null;
+    selectedId = null;
+    if (!modal.hidden) closePanel();
+    seatsEl.innerHTML = "";
+    document.body.classList.add("is-locked");
+    shellEl.setAttribute("aria-hidden", "true");
+    lockEl.hidden = false;
+    footUser.textContent = "";
+    footOut.hidden = true;
+    lockGoogle.hidden = false;
+    lockOut.hidden = true;
+    setLockStatus("");
+
+    if (reason === "no-config") {
+      lockTitle.textContent = "로그인 잠금을 준비하고 있어요";
+      lockDesc.innerHTML = "Firebase 설정이 아직 연결되지 않았습니다.";
+      lockGoogle.hidden = true;
+      setLockStatus("관리자 설정이 끝나면 구글 로그인으로 열립니다.", "info");
+    } else if (reason === "wrong-account") {
+      lockTitle.textContent = "이 계정으로는 열 수 없습니다";
+      lockDesc.innerHTML = `<b>${esc(email || "다른 계정")}</b> 으로 로그인되어 있어요.<br>지정된 계정으로 다시 로그인해 주세요.`;
+      lockOut.hidden = !currentUser;
+      lockGoogleLabel.textContent = "다른 Google 계정으로 로그인";
+    } else if (reason === "error") {
+      lockTitle.textContent = "지정된 계정만 열람할 수 있습니다";
+      lockDesc.innerHTML = "로그인을 확인하지 못했어요. 다시 시도해 주세요.";
+    } else {
+      lockTitle.textContent = "지정된 계정만 열람할 수 있습니다";
+      lockDesc.innerHTML = "츄츄님의 구글 계정으로 로그인하면 비서실이 열립니다.";
+      lockGoogleLabel.textContent = "Google 계정으로 로그인";
+    }
+  }
+
+  function unlockScreen() {
+    lockEl.hidden = true;
+    setLockStatus("");
+    document.body.classList.remove("is-locked");
+    shellEl.setAttribute("aria-hidden", "false");
+    footUser.textContent = currentUser ? `로그인 ${currentUser.email}` : "";
+    footOut.hidden = !currentUser;
+  }
+
+  async function handleUser(user) {
+    currentUser = user || null;
+    if (!user) { showLock("signed-out"); return; }
+    const email = (user.email || "").toLowerCase();
+    if (email !== ALLOWED_EMAIL) { showLock("wrong-account", user.email || email); return; }
+    unlockScreen();
+    await loadState(false);
+    ensurePolling();
+  }
+
+  async function signInWithGoogle() {
+    if (!fb.ready) {
+      setLockStatus("Firebase 설정이 아직 없어 로그인할 수 없습니다.", "error");
+      return;
+    }
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    lockGoogle.disabled = true;
+    setLockStatus("로그인 창을 여는 중…", "info");
+    try {
+      await fb.auth.signInWithPopup(provider);
+    } catch (err) {
+      const code = (err && err.code) || "";
+      if (code === "auth/popup-blocked" ||
+          code === "auth/operation-not-supported-in-this-environment" ||
+          code === "auth/operation-not-supported-in-this-environment") {
+        try { await fb.auth.signInWithRedirect(provider); return; } catch (e2) { /* report below */ }
+      }
+      if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+        setLockStatus("로그인이 취소되었습니다.", "info");
+      } else if (code === "auth/unauthorized-domain") {
+        setLockStatus("이 주소에서는 로그인이 아직 허용되지 않았습니다. (Firebase 승인 도메인 필요)", "error");
+      } else if (code === "auth/operation-not-allowed") {
+        setLockStatus("Firebase에서 Google 로그인이 아직 켜져 있지 않습니다.", "error");
+      } else if (code === "auth/network-request-failed") {
+        setLockStatus("네트워크가 막혀 로그인하지 못했어요. 잠시 후 다시 시도해 주세요.", "error");
+      } else {
+        setLockStatus("로그인하지 못했어요. 잠시 후 다시 시도해 주세요." + (code ? ` (${code})` : ""), "error");
+      }
+    } finally {
+      lockGoogle.disabled = false;
+    }
+  }
+
+  function ensurePolling() {
+    if (pollTimer) return;
+    pollTimer = setInterval(() => { if (currentUser) loadState(false); }, POLL_MS);
+  }
+
   /* ---------------------------------------------------------- data loading */
   async function loadState(manual) {
+    if (!fb.ready || !currentUser) return;
     try {
-      const res = await fetch(`${STATE_URL}?t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const snap = await fb.db.collection(COL).doc(DOC).get();
+      if (!snap.exists) throw new Error("office/state 문서가 없습니다");
+      const data = snap.data() || {};
+      if (!Array.isArray(data.members)) data.members = [];
+      if (!Array.isArray(data.feed)) data.feed = [];
       const changed = !state || JSON.stringify(state.updatedAt) !== JSON.stringify(data.updatedAt);
       state = data;
       lastCheck = new Date();
@@ -785,14 +869,13 @@ ${p} 를 읽고 네 항목과 feed를 최신으로 맞춰줘. 바뀐 게 없으�
         if (s) s.textContent = `마지막 확인 ${fmtTime(lastCheck.toISOString())}`;
       }
     } catch (err) {
+      console.warn("[office] Firestore load failed", err);
       if (!state) {
         state = FALLBACK;
         state.updatedAt = null;
         renderSeats();
-        const cur = (state.members || [])[0];
-        if (cur) { selectedId = cur.id; markSelected(); renderDock(cur); }
         renderChrome();
-        showNote("상태 파일을 불러오지 못했어요 · data/office-state.json 을 확인해 주세요");
+        showNote("상태를 불러오지 못했어요 · Firestore office/state 를 확인해 주세요");
       } else {
         showNote("연결이 잠시 끊겼어요 · 다시 시도하는 중");
       }
@@ -814,7 +897,7 @@ ${p} 를 읽고 네 항목과 feed를 최신으로 맞춰줘. 바뀐 게 없으�
     footRepo.textContent = `${r.owner || "github"}/${r.name || "pickle-office"}`;
     footUpdated.textContent = state && state.updatedAt
       ? `상태 갱신 ${fmtRelative(state.updatedAt)}`
-      : "상태 파일 없음";
+      : "데이터 없음";
     document.title = `${(state && state.office && state.office.name) || "픽클 오피스"} · 3D 오션뷰 합동 비서실`;
   }
 
@@ -858,12 +941,35 @@ ${p} 를 읽고 네 항목과 feed를 최신으로 맞춰줘. 바뀐 게 없으�
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) loadState(false);
+    if (!document.hidden && currentUser) loadState(false);
+  });
+
+  lockGoogle.addEventListener("click", signInWithGoogle);
+  lockOut.addEventListener("click", async () => {
+    try { await fb.auth.signOut(); } catch (e) { /* stay locked */ }
+  });
+  footOut.addEventListener("click", async () => {
+    try { await fb.auth.signOut(); } catch (e) { /* ignore */ }
   });
 
   /* ---------------------------------------------------------- boot */
   tickClock();
   setInterval(tickClock, 1000);
-  loadState(false);
-  setInterval(() => loadState(false), POLL_MS);
+
+  if (!initFirebase()) {
+    console.warn("[office] Firebase 설정(firebase-config.js)이 비어 있어 잠긴 상태로 시작합니다.");
+    showLock("no-config");
+    return;
+  }
+
+  fb.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+  fb.auth.getRedirectResult().catch((err) => {
+    if (err && err.code) console.warn("[office] redirect sign-in failed", err.code);
+  });
+  fb.auth.onAuthStateChanged((user) => {
+    handleUser(user).catch((err) => {
+      console.warn("[office] auth handling failed", err);
+      showLock("error");
+    });
+  });
 })();
