@@ -391,7 +391,6 @@
     const logHtml = logs.length
       ? `<ul class="logs">${logs.map((l) => `
           <li class="log">
-            <span></span>
             <span>
               <time datetime="${esc(l.time)}">${esc(fmtDateTime(l.time))}</time>
               <p>${esc(l.text)}</p>
