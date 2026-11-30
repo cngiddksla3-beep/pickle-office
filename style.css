@@ -226,8 +226,9 @@ body.is-locked { overflow: hidden; }
 
 .seat__fig {
   position: relative;
+  width: clamp(52px, 6.2vw, 98px);
   height: clamp(52px, 6.2vw, 98px);
-  aspect-ratio: 1;
+  flex: none;
   display: grid;
   place-items: end center;
   order: 2;
@@ -236,9 +237,10 @@ body.is-locked { overflow: hidden; }
 }
 
 .seat__fig img {
-  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   width: auto;
-  max-width: none;
+  height: auto;
   display: block;
   object-fit: contain;
   object-position: bottom center;
@@ -355,6 +357,7 @@ body.is-locked { overflow: hidden; }
 }
 
 .seat--open .seat__fig {
+  width: clamp(26px, 2.8vw, 40px);
   height: clamp(26px, 2.8vw, 40px);
   border-radius: 50%;
   border: 1.5px dashed rgba(255, 248, 235, .55);
@@ -981,7 +984,7 @@ body.is-locked { overflow: hidden; }
   .seat { transform: translate(-50%, -100%) scale(.92); }
   .seat:hover { transform: translate(-50%, -100%) scale(.96); }
   .seat__badge { padding: 4px 9px 4px 4px; gap: 6px; }
-  .seat__fig { height: clamp(40px, 11vw, 62px); }
+  .seat__fig { width: clamp(40px, 11vw, 62px); height: clamp(40px, 11vw, 62px); }
   .panel { max-height: 92vh; border-radius: 20px; }
   .panel__head { padding: 14px 14px 12px; gap: 10px; }
   .panel__nameline h2 { font-size: 17px; }
