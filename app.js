@@ -19,9 +19,9 @@
     office: { name: "픽클 오피스", subtitle: "3D 오션뷰 합동 비서실", nightStart: 20, nightEnd: 6 },
     repo: { owner: "cngiddksla3-beep", name: "pickle-office", branch: "main", pagesUrl: "https://cngiddksla3-beep.github.io/pickle-office/", statePath: "data/office-state.json" },
     members: [
-      { id: "pickle", name: "피클이", role: "리빙·블로그·댓글·지수", status: "여유", statusType: "free", accent: "#7bbf3f", avatar: "assets/pickle.png", seat: { x: 58.5, y: 30, figure: "assets/pickle-cut.png" }, summary: "상태 파일을 불러오지 못했어요. data/office-state.json 을 확인해 주세요." },
-      { id: "chatty", name: "채티", role: "ChatGPT · 전략기획·원고", status: "업무 중", statusType: "busy", accent: "#3b8fd8", avatar: "assets/chatty.png", seat: { x: 76.5, y: 57, figure: "assets/chatty-cut.png" }, summary: "상태 파일을 불러오지 못했어요." },
-      { id: "seat-3", name: "합류 대기", role: "친구·가족 픽클", status: "대기", statusType: "wait", accent: "#c78b52", open: true, seat: { x: 22, y: 75 }, summary: "비어 있는 자리예요." },
+      { id: "pickle", name: "피클이", role: "리빙·블로그·댓글·지수", status: "여유", statusType: "free", accent: "#7bbf3f", avatar: "assets/pickle.png", seat: { x: 61.1, y: 28.4, figure: "assets/pickle-cut.png" }, summary: "상태 파일을 불러오지 못했어요. data/office-state.json 을 확인해 주세요." },
+      { id: "chatty", name: "채티", role: "ChatGPT · 전략기획·원고", status: "업무 중", statusType: "busy", accent: "#3b8fd8", avatar: "assets/chatty.png", seat: { x: 79.2, y: 58.3, figure: "assets/chatty-cut.png" }, summary: "상태 파일을 불러오지 못했어요." },
+      { id: "seat-3", name: "츄츄", role: "개인 비서 · 일정·생활·업무", status: "여유", statusType: "free", accent: "#f29cb8", avatar: "assets/chuchu.png", seat: { x: 27.8, y: 76, figure: "assets/chuchu-cut.png" }, summary: "상태 파일을 불러오지 못했어요." },
       { id: "seat-4", name: "합류 대기", role: "친구·가족 픽클", status: "대기", statusType: "wait", accent: "#8c6fbd", open: true, seat: { x: 60, y: 83 }, summary: "비어 있는 자리예요." }
     ],
     feed: []
