@@ -1053,9 +1053,13 @@ body.is-locked { overflow: hidden; }
 
 @media (max-width: 620px) {
   :root { --r-card: 18px; }
+  /* 좁은 화면에서는 위쪽 HUD가 앉은 캐릭터(특히 1번 자리 피클이)의 이름표를 가리지 않도록
+     시계는 비어 있는 왼쪽 위로, 자동 배지는 오른쪽 위로 나눠 놓고 시간대 배지는 숨깁니다. */
+  .hud--left { left: auto; right: 10px; }
+  .hud--right { left: 10px; right: auto; }
+  .pill--phase { display: none; }
   .stage__grade { background: radial-gradient(130% 90% at 50% 46%, transparent 48%, rgba(8, 6, 4, .45) 100%); }
   .pill--clock { font-size: 9.6px; }
-  .pill--phase { font-size: 8.8px; padding: 6px 9px; }
   .pill--bg { font-size: 8.4px; padding: 6px 9px; letter-spacing: .02em; }
   .pill--bg__dot { display: none; }
   .pill--tag { display: none; } /* 좁은 화면에서는 배경·시계 배지에 자리를 내줌 */
