@@ -281,7 +281,17 @@
 
     const strong = document.createElement("strong");
     const p = document.createElement("p");
+    const from = filter.period === "today" ? startOfTodayKST() : 0;
+    const inPeriod = messages.filter(function (m) { return (m.createdAt || 0) >= from; }).length;
 
+    if (filter.status !== "all" && inPeriod) {
+      strong.textContent = "이 상태의 지시가 없어요";
+      p.textContent = "다른 필터를 눌러 보세요.";
+      wrap.appendChild(strong);
+      wrap.appendChild(p);
+      wrap.appendChild(linkish("전체 보기", function () { setStatus("all"); }));
+      return wrap;
+    }
     if (messages.length && filter.period === "today") {
       strong.textContent = "오늘은 아직 지시가 없어요";
       p.textContent = "지난 지시는 전체기간에서 볼 수 있어요.";
