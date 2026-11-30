@@ -1,6 +1,6 @@
 /* ===========================================================
    Pickle Office · app
-   Single source of truth: data/office-state.json
+   Single source of truth: Cloud Firestore office/state (로그인한 소유자만)
    =========================================================== */
 
 (function () {

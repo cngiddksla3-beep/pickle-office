@@ -1062,6 +1062,12 @@ body.is-locked { overflow: hidden; }
 
 /* ---------------- responsive ---------------- */
 
+/* 폭이 좁아 무대가 작아지면 오른쪽 위 시간대 배지는 숨겨서
+   대표 이름표·시계와 겹치지 않게 합니다. */
+@media (max-width: 1180px) {
+  .pill--phase { display: none; }
+}
+
 @media (max-width: 860px) {
   .stage { aspect-ratio: 4 / 3; }
   .stage__bg { background-size: cover; background-position: 50% 50%; }

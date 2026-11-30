@@ -18,7 +18,9 @@
 index.html               화면 뼈대 (상단 HUD · 좌석 · 하단 도크 · 상세 패널)
 style.css                유리 배지, 도크, 패널, 반응형
 app.js                   상태 로딩(30초 폴링) · 좌석 렌더 · 공유 메모 · 프롬프트 생성
-data/office-state.json   ★ 유일한 상태 파일 (여기만 고치면 화면이 바뀜)
+data/                   (제거됨 — 상태는 Firestore office/state 에만 있음)
+firebase-config.js       Firebase 웹 설정 (프로젝트·허용 계정)
+live.js / live.css        [실시간 지시] 방 · 상단 탭
 assets/office-bg.jpg     3D 미니어처 오피스 배경 (문자·캐릭터 없음) — 기본값
 assets/bg-morning.png    시간대 배경 06:00–11:00 KST — 아침 (일출·실내 램프 OFF)
 assets/bg-day.png        시간대 배경 11:00–17:00 KST — 낮 (맑은 코발트 하늘·파란 바다)
@@ -40,7 +42,7 @@ assets/chuchu-cut.png    츄츄 컷 (왼쪽 책상 의자에 등지고 앉은 �
   "office": { "name": "픽클 오피스", "nightStart": 20, "nightEnd": 6 },
   "repo":   { "owner": "cngiddksla3-beep", "name": "pickle-office", "branch": "main",
               "pagesUrl": "https://cngiddksla3-beep.github.io/pickle-office/",
-              "statePath": "data/office-state.json" },
+              "statePath": "office/state (Firestore)" },
   "members": [
     {
       "id": "pickle",
@@ -81,7 +83,7 @@ assets/chuchu-cut.png    츄츄 컷 (왼쪽 책상 의자에 등지고 앉은 �
 ## 채티(ChatGPT)와 같이 쓰기
 1. ChatGPT → 설정 → 커넥터 → GitHub 연결 → `pickle-office` 저장소 선택(읽기·쓰기)
 2. 사이트의 **상세 보기 → 챗지피티 연결 방법** 탭에 있는 프롬프트를 복사해 붙여넣기
-3. 채티가 `data/office-state.json` 을 고쳐 커밋하면 30초 안에 화면에 반영됩니다
+3. 채티가 Firestore `office/state` 를 고치면 30초 안에 화면에 반영됩니다
 
 > 페이지는 정적이라 브라우저에서 직접 커밋하지 않습니다. 공유 메모에서 남긴 글은 이 브라우저에만 저장되고,
 > `GitHub 반영용으로 복사` 로 JSON을 뽑아 채티에게 주거나 `GitHub에서 파일 열기` 로 직접 커밋하면 모두에게 보입니다.
