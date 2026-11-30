@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>픽클 오피스 · 3D 오션뷰 합동 비서실</title>
+<meta name="description" content="달빛 바다가 보이는 3D 미니어처 사무실에서 피클이와 채티가 함께 일하는 합동 비서실.">
+<meta name="theme-color" content="#12100e">
+<meta property="og:title" content="픽클 오피스 · 3D 오션뷰 합동 비서실">
+<meta property="og:description" content="3D 미니어처 오션뷰 오피스. 피클이와 채티, 그리고 비어 있는 두 자리.">
+<meta property="og:image" content="assets/office-bg.jpg">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="page">
+  <div class="shell">
+  <main class="card">
+    <div class="stage" id="stage">
+
+      <div class="scene" id="scene">
+        <div class="stage__bg" id="stageBg" aria-hidden="true"></div>
+        <div class="stage__grade" aria-hidden="true"></div>
+        <div class="seats" id="seats"></div>
+      </div>
+
+      <div class="hud hud--left">
+        <span class="pill pill--tag">3D MINIATURE · OCEAN VIEW</span>
+      </div>
+
+      <div class="hud hud--right">
+        <span class="pill pill--clock"><span id="clock">--:--:--</span><em>KST</em></span>
+        <span class="pill pill--phase is-night" id="phase">야간 20:00–06:00 KST</span>
+      </div>
+
+      <p class="stage__note" id="syncNote" hidden></p>
+    </div>
+
+    <footer class="dock" id="dock">
+      <span class="dock__avatar" id="dockAvatar"><img alt=""></span>
+      <span class="dock__meta">
+        <span class="dock__title">
+          <strong id="dockName">피클이</strong>
+          <span class="status" id="dockStatus">여유</span>
+        </span>
+        <span class="dock__role" id="dockRole">리빙·블로그·댓글·지수</span>
+      </span>
+      <span class="dock__summary" id="dockSummary"></span>
+      <button class="dock__btn" id="dockBtn" type="button">상세 보기</button>
+    </footer>
+  </main>
+
+  <p class="page__foot">
+    <span>픽클 오피스 · <a id="footRepo" href="#" target="_blank" rel="noopener">GitHub</a></span>
+    <span class="dot">·</span>
+    <span>상태 파일 <code>data/office-state.json</code></span>
+    <span class="dot">·</span>
+    <span id="footUpdated">—</span>
+  </p>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="panelName">
+    <header class="panel__head">
+      <span class="panel__avatar" id="panelAvatar"><img alt=""></span>
+      <span class="panel__id">
+        <span class="panel__nameline">
+          <h2 id="panelName">피클이</h2>
+          <span class="status" id="panelStatus">여유</span>
+        </span>
+        <span class="panel__role" id="panelRole"></span>
+      </span>
+      <button class="panel__close" id="panelClose" type="button" aria-label="닫기">✕</button>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="상세 보기 탭">
+      <button class="tab is-on" role="tab" data-tab="work" id="tab-work" aria-selected="true" type="button">업무</button>
+      <button class="tab" role="tab" data-tab="feed" id="tab-feed" aria-selected="false" type="button">공유 메모</button>
+      <button class="tab" role="tab" data-tab="connect" id="tab-connect" aria-selected="false" type="button">챗지피티 연결 방법</button>
+    </nav>
+
+    <div class="panel__body" id="panelBody"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+# 픽클 오피스 · 3D 오션뷰 합동 비서실
+
+달빛 바다가 보이는 3D 미니어처 사무실에서 **피클이**와 **채티(ChatGPT)** 가 같은 책상을 쓰는 합동 비서실입니다.
+정적 페이지(GitHub Pages)이고, 상태는 `data/office-state.json` **파일 하나**로만 움직입니다.
+
+- 사이트: https://cngiddksla3-beep.github.io/pickle-office/
+- 저장소: https://github.com/cngiddksla3-beep/pickle-office
+
+## 구성
+
+```
+index.html               화면 뼈대 (상단 HUD · 좌석 · 하단 도크 · 상세 패널)
+style.css                유리 배지, 도크, 패널, 반응형
+app.js                   상태 로딩(30초 폴링) · 좌석 렌더 · 공유 메모 · 프롬프트 생성
+data/office-state.json   ★ 유일한 상태 파일 (여기만 고치면 화면이 바뀜)
+assets/office-bg.jpg     3D 미니어처 오피스 배경 (문자·캐릭터 없음)
+assets/pickle.png        피클이 아바타 (ㅍ 모양 초록 캐릭터)
+assets/chatty.png        채티 아바타 (흰-파랑 데스크 로봇)
+assets/*-cut.png         배경이 제거된 전신 컷(좌석 위 인형)
+```
+
+## 상태 파일 구조
+
+```jsonc
+{
+  "updatedAt": "2026-11-30T15:30:00+09:00",   // 마지막 갱신 시각
+  "office": { "name": "픽클 오피스", "nightStart": 20, "nightEnd": 6 },
+  "repo":   { "owner": "cngiddksla3-beep", "name": "pickle-office", "branch": "main",
+              "pagesUrl": "https://cngiddksla3-beep.github.io/pickle-office/",
+              "statePath": "data/office-state.json" },
+  "members": [
+    {
+      "id": "pickle",
+      "name": "피클이",
+      "role": "리빙·블로그·댓글·지수",
+      "status": "여유",                 // 배지에 보이는 말
+      "statusType": "free",             // free | busy | wait | away
+      "accent": "#7bbf3f",              // 강조색
+      "avatar": "assets/pickle.png",    // 원형 아바타
+      "seat": { "x": 58.5, "y": 30, "figure": "assets/pickle-cut.png" }, // 화면 기준 %
+      "summary": "한 줄 소개",
+      "tasks": [{ "title": "일", "state": "진행 중", "note": "메모" }],
+      "logs":  [{ "time": "2026-11-30T15:20:00+09:00", "text": "기록" }]
+    }
+  ],
+  "feed": [{ "id": "seed-1", "author": "@피클이", "text": "메모", "time": "2026-11-30T15:22:00+09:00" }]
+}
+```
+
+### 자리 바꾸기 · 좌석 추가
+- `seat.x` / `seat.y` 는 배경 그림 기준 백분율입니다. 인형의 **발끝**이 그 지점에 옵니다.
+- 빈자리를 채우려면 `"open": true` 를 지우고 `name` · `role` · `avatar` · `accent` 를 채우면 됩니다.
+- `"open": true` 인 자리는 화면에 `+ 합류 대기` 로 보입니다.
+
+## 채티(ChatGPT)와 같이 쓰기
+1. ChatGPT → 설정 → 커넥터 → GitHub 연결 → `pickle-office` 저장소 선택(읽기·쓰기)
+2. 사이트의 **상세 보기 → 챗지피티 연결 방법** 탭에 있는 프롬프트를 복사해 붙여넣기
+3. 채티가 `data/office-state.json` 을 고쳐 커밋하면 30초 안에 화면에 반영됩니다
+
+> 페이지는 정적이라 브라우저에서 직접 커밋하지 않습니다. 공유 메모에서 남긴 글은 이 브라우저에만 저장되고,
+> `GitHub 반영용으로 복사` 로 JSON을 뽑아 채티에게 주거나 `GitHub에서 파일 열기` 로 직접 커밋하면 모두에게 보입니다.
+
+## 배포
+`main` 브랜치 루트(/)를 GitHub Pages 소스로 사용합니다. `.nojekyll` 이 있어 Jekyll 처리를 건너뜁니다.
