@@ -34,6 +34,10 @@
   const seatsEl = $("#seats");
   const clockEl = $("#clock");
   const phaseEl = $("#phase");
+  const stageBg = $("#stageBg");
+  const stageBgSlot = $("#stageBgSlot");
+  const bgBtn = $("#bgBtn");
+  const bgBtnLabel = $("#bgBtnLabel");
   const syncNote = $("#syncNote");
   const dockAvatar = $("#dockAvatar").querySelector("img");
   const dockName = $("#dockName");
@@ -201,15 +205,136 @@
   }
 
   /* ---------------------------------------------------------- clock */
+
+  /* KST time-of-day background slots.
+     The art itself is generated outside this repo (ChatGPT/채티) and dropped in as
+     assets/bg-<key>.(png|jpg|jpeg|webp). When a slot has no file yet we keep the
+     default assets/office-bg.jpg, so the live page never shows a broken image. */
+  const BG_SLOTS = [
+    { key: "morning", label: "아침", from: "06:00", to: "11:00", start: 6,  end: 11 },
+    { key: "day",     label: "낮",   from: "11:00", to: "17:00", start: 11, end: 17 },
+    { key: "sunset",  label: "노을", from: "17:00", to: "20:00", start: 17, end: 20 },
+    { key: "night",   label: "밤",   from: "20:00", to: "06:00", start: 20, end: 6 }
+  ];
+  const BG_EXTS = ["png", "jpg", "jpeg", "webp"];
+  const BG_RETRY_MS = 10 * 60 * 1000;   // re-check a missing slot art every 10 min
+  const BG_PREVIEW_ORDER = [null, "morning", "day", "sunset", "night"];
+
+  const bgLookup = new Map();           // key -> { src: string|null, triedAt: number }
+  let bgPreview = null;                 // manual preview slot, null = follow KST
+  let bgAppliedKey = null;
+  let bgAppliedSrc = null;
+  let bgToken = 0;
+
+  function slotForHour(hour) {
+    for (const s of BG_SLOTS) {
+      if (hour >= s.start && hour < s.end) return s;
+    }
+    return BG_SLOTS[BG_SLOTS.length - 1]; // night wraps over midnight
+  }
+
+  function autoSlot() {
+    return slotForHour(Number(kstParts(new Date()).hour));
+  }
+
+  function probeImage(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img.naturalWidth > 0 ? src : null);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  /* first existing extension wins; misses are cached (and retried after BG_RETRY_MS) */
+  async function bgSrcFor(key) {
+    const hit = bgLookup.get(key);
+    const now = Date.now();
+    if (hit && (hit.src || now - hit.triedAt < BG_RETRY_MS)) return hit.src;
+
+    let found = null;
+    for (const ext of BG_EXTS) {
+      found = await probeImage(`assets/bg-${key}.${ext}`);
+      if (found) break;
+    }
+    bgLookup.set(key, { src: found, triedAt: Date.now() });
+    return found;
+  }
+
+  async function syncBackground() {
+    const auto = autoSlot();
+    const slot = bgPreview ? BG_SLOTS.find((s) => s.key === bgPreview) || auto : auto;
+    const token = ++bgToken;
+    const src = await bgSrcFor(slot.key);
+    if (token !== bgToken) return; // a newer switch won
+
+    if (src) {
+      if (src !== bgAppliedSrc) {
+        stageBgSlot.style.backgroundImage = `url("${src}")`;
+      }
+      stageBgSlot.classList.add("is-on");
+      stage.dataset.slot = slot.key;
+    } else {
+      stageBgSlot.classList.remove("is-on");
+      stage.dataset.slot = "default";
+    }
+    bgAppliedSrc = src;
+    bgAppliedKey = slot.key;
+  }
+
+  function updateBgBtn() {
+    const auto = autoSlot();
+    const previewSlot = bgPreview ? BG_SLOTS.find((s) => s.key === bgPreview) : null;
+    bgBtn.classList.toggle("is-preview", !!previewSlot);
+    if (previewSlot) {
+      bgBtnLabel.textContent = previewSlot.label;
+      bgBtn.setAttribute("aria-pressed", "true");
+      bgBtn.title = `${previewSlot.label} 배경 미리보기 중 · 누르면 다음 배경`;
+      bgBtn.style.setProperty("--bg-dot", "#ffc27a");
+      bgBtn.dataset.slotKey = previewSlot.key;
+    } else {
+      bgBtnLabel.textContent = "자동";
+      bgBtn.setAttribute("aria-pressed", "false");
+      bgBtn.title = `자동 · 지금은 ${auto.label} (${auto.from}–${auto.to} KST)`;
+      bgBtn.style.setProperty("--bg-dot", "#9bd06a");
+      bgBtn.dataset.slotKey = "auto";
+    }
+    return { auto, previewSlot };
+  }
+
   function tickClock() {
     const p = kstParts(new Date());
     clockEl.textContent = `${p.hour}:${p.minute}:${p.second}`;
-    const hour = Number(p.hour);
-    const night = hour >= (state?.office?.nightStart ?? 20) || hour < (state?.office?.nightEnd ?? 6);
-    phaseEl.textContent = night ? "야간 20:00–06:00 KST" : "주간 06:00–20:00 KST";
-    phaseEl.classList.toggle("is-night", night);
-    phaseEl.classList.toggle("is-day", !night);
+    const { auto, previewSlot } = updateBgBtn();
+    const shown = previewSlot || auto;
+
+    phaseEl.textContent = previewSlot
+      ? `${shown.label} ${shown.from}–${shown.to} · 미리보기`
+      : `${shown.label} ${shown.from}–${shown.to} KST`;
+    BG_SLOTS.forEach((s) => phaseEl.classList.toggle(`is-${s.key}`, s.key === shown.key));
+
+    /* re-sync only when the shown slot changed, or to retry a missing slot art */
+    if (shown.key !== bgAppliedKey) {
+      syncBackground();
+    } else if (!bgAppliedSrc) {
+      const hit = bgLookup.get(shown.key);
+      if (hit && Date.now() - hit.triedAt > BG_RETRY_MS) syncBackground();
+    }
   }
+
+  bgBtn.addEventListener("click", async () => {
+    const i = BG_PREVIEW_ORDER.indexOf(bgPreview);
+    bgPreview = BG_PREVIEW_ORDER[(i + 1) % BG_PREVIEW_ORDER.length];
+    const { auto, previewSlot } = updateBgBtn();
+    const slot = previewSlot || auto;
+
+    const known = bgLookup.get(slot.key);
+    const src = known && known.src ? known.src : await bgSrcFor(slot.key);
+    if (!src) {
+      toast(`${slot.label} 배경이 아직 없어요. assets/bg-${slot.key}.png 를 넣으면 바로 보여요.`);
+    }
+    syncBackground();
+  });
 
   /* ---------------------------------------------------------- render: seats */
   function renderSeats() {

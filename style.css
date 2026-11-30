@@ -127,13 +127,45 @@ body.is-locked { overflow: hidden; }
   background-repeat: no-repeat;
 }
 
+/* KST time-of-day layer: sits on top of the default art and only fades in
+   when the matching assets/bg-<slot>.* image actually loaded. Until then the
+   default office-bg.jpg keeps showing, so the live site never breaks. */
+.stage__bg--slot {
+  background-image: none;
+  background-size: cover;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.stage__bg--slot.is-on { opacity: 1; }
+
 .stage__grade {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  transition: opacity 900ms ease;
   background:
     radial-gradient(120% 85% at 50% 46%, transparent 52%, rgba(8, 6, 4, .40) 100%),
     linear-gradient(180deg, rgba(8, 7, 6, .42) 0%, transparent 16%, transparent 84%, rgba(8, 7, 6, .40) 100%);
+}
+
+/* very light per-slot grading so HUD text stays readable on every art */
+.stage[data-slot="morning"] .stage__grade {
+  background:
+    radial-gradient(120% 85% at 50% 46%, transparent 56%, rgba(40, 28, 14, .26) 100%),
+    linear-gradient(180deg, rgba(255, 228, 186, .10) 0%, transparent 18%, transparent 84%, rgba(36, 24, 12, .26) 100%);
+}
+
+.stage[data-slot="day"] .stage__grade {
+  background:
+    radial-gradient(120% 85% at 50% 46%, transparent 56%, rgba(10, 18, 26, .28) 100%),
+    linear-gradient(180deg, rgba(8, 14, 20, .22) 0%, transparent 18%, transparent 84%, rgba(10, 16, 24, .28) 100%);
+}
+
+.stage[data-slot="sunset"] .stage__grade {
+  background:
+    radial-gradient(120% 85% at 50% 46%, transparent 54%, rgba(44, 18, 12, .30) 100%),
+    linear-gradient(180deg, rgba(60, 26, 16, .26) 0%, transparent 18%, transparent 82%, rgba(32, 14, 12, .34) 100%);
 }
 
 /* ---------------- HUD pills ---------------- */
@@ -190,8 +222,35 @@ body.is-locked { overflow: hidden; }
   transition: background 400ms ease, border-color 400ms ease;
 }
 
-.pill--phase.is-night { background: rgba(18, 26, 48, .52); border-color: rgba(168, 200, 255, .34); }
-.pill--phase.is-day   { background: rgba(88, 62, 24, .42); border-color: rgba(255, 214, 140, .38); }
+.pill--phase.is-morning { background: rgba(92, 66, 30, .42); border-color: rgba(255, 208, 150, .40); }
+.pill--phase.is-day     { background: rgba(38, 68, 88, .34); border-color: rgba(198, 232, 255, .42); }
+.pill--phase.is-sunset  { background: rgba(104, 42, 40, .42); border-color: rgba(255, 168, 130, .46); }
+.pill--phase.is-night   { background: rgba(18, 26, 48, .52); border-color: rgba(168, 200, 255, .34); }
+
+/* tiny background preview switch (auto → 아침 → 낮 → 노을 → 밤 → auto) */
+.pill--bg {
+  pointer-events: auto;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: .06em;
+  gap: 6px;
+  color: #fdf7ea;
+  transition: background 240ms ease, border-color 240ms ease;
+}
+
+.pill--bg:hover { background: rgba(48, 38, 28, .48); }
+.pill--bg.is-preview {
+  background: rgba(120, 84, 34, .44);
+  border-color: rgba(255, 208, 150, .44);
+}
+
+.pill--bg__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bg-dot, #ffd08a);
+  box-shadow: 0 0 8px var(--bg-dot, #ffd08a);
+}
 
 /* ---------------- seats ---------------- */
 
@@ -997,6 +1056,8 @@ body.is-locked { overflow: hidden; }
   .stage__grade { background: radial-gradient(130% 90% at 50% 46%, transparent 48%, rgba(8, 6, 4, .45) 100%); }
   .pill--clock { font-size: 9.6px; }
   .pill--phase { font-size: 8.8px; padding: 6px 9px; }
+  .pill--bg { font-size: 8.4px; padding: 6px 9px; letter-spacing: .02em; }
+  .pill--bg__dot { display: none; }
   .seat { transform: translate(-50%, -100%) scale(.92); }
   .seat:hover { transform: translate(-50%, -100%) scale(.96); }
   .seat__badge { padding: 4px 9px 4px 4px; gap: 6px; }

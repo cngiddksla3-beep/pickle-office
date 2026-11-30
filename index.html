@@ -11,7 +11,7 @@
 <meta property="og:image" content="assets/office-bg.jpg">
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css?v=20261130c">
+<link rel="stylesheet" href="style.css?v=20261130d">
 </head>
 <body>
 
@@ -22,17 +22,21 @@
 
       <div class="scene" id="scene">
         <div class="stage__bg" id="stageBg" aria-hidden="true"></div>
+        <div class="stage__bg stage__bg--slot" id="stageBgSlot" aria-hidden="true"></div>
         <div class="stage__grade" aria-hidden="true"></div>
         <div class="seats" id="seats"></div>
       </div>
 
       <div class="hud hud--left">
         <span class="pill pill--tag">3D MINIATURE · OCEAN VIEW</span>
+        <button class="pill pill--bg" id="bgBtn" type="button" aria-label="배경 미리보기 전환" title="배경 미리보기">
+          <span class="pill--bg__dot" aria-hidden="true"></span><span id="bgBtnLabel">자동</span>
+        </button>
       </div>
 
       <div class="hud hud--right">
         <span class="pill pill--clock"><span id="clock">--:--:--</span><em>KST</em></span>
-        <span class="pill pill--phase is-night" id="phase">야간 20:00–06:00 KST</span>
+        <span class="pill pill--phase is-night" id="phase">밤 20:00–06:00 KST</span>
       </div>
 
       <p class="stage__note" id="syncNote" hidden></p>
@@ -86,6 +90,6 @@
   </div>
 </div>
 
-<script src="app.js?v=20261130c"></script>
+<script src="app.js?v=20261130d"></script>
 </body>
 </html>

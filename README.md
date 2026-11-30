@@ -14,7 +14,11 @@ index.html               화면 뼈대 (상단 HUD · 좌석 · 하단 도크 ·
 style.css                유리 배지, 도크, 패널, 반응형
 app.js                   상태 로딩(30초 폴링) · 좌석 렌더 · 공유 메모 · 프롬프트 생성
 data/office-state.json   ★ 유일한 상태 파일 (여기만 고치면 화면이 바뀜)
-assets/office-bg.jpg     3D 미니어처 오피스 배경 (문자·캐릭터 없음)
+assets/office-bg.jpg     3D 미니어처 오피스 배경 (문자·캐릭터 없음) — 기본값
+assets/bg-morning.png    시간대 배경 06:00–11:00 KST (아직 없으면 office-bg.jpg 로 대체)
+assets/bg-day.png        시간대 배경 11:00–17:00 KST
+assets/bg-sunset.png     시간대 배경 17:00–20:00 KST
+assets/bg-night.png      시간대 배경 20:00–06:00 KST
 assets/pickle.png        피클이 아바타 (ㅍ 모양 초록 캐릭터)
 assets/chatty.png        채티 아바타 (흰-파랑 데스크 로봇)
 assets/chuchu.png        츄츄 아바타 (분홍 토끼 모양 캐릭터)
@@ -54,6 +58,13 @@ assets/*-cut.png         배경이 제거된 전신 컷(좌석 위 인형)
 - `seat.x` / `seat.y` 는 배경 그림 기준 백분율입니다. 인형의 **발끝**이 그 지점에 옵니다.
 - 빈자리를 채우려면 `"open": true` 를 지우고 `name` · `role` · `avatar` · `accent` 를 채우면 됩니다.
 - `"open": true` 인 자리는 화면에 `+ 합류 대기` 로 보입니다.
+
+## 시간대별 배경 (KST)
+
+- 06:00–11:00 `bg-morning` · 11:00–17:00 `bg-day` · 17:00–20:00 `bg-sunset` · 20:00–06:00 `bg-night`
+- 파일은 `assets/bg-<슬롯>.png` (또는 `.jpg`/`.jpeg`/`.webp`) 로 넣으면 자동 적용됩니다. 권장 크기 **1549 × 1015** (기본 `office-bg.jpg` 와 동일 비율).
+- 해당 시간대 그림이 없으면 `assets/office-bg.jpg` 가 그대로 보입니다(깨진 이미지·빈 배경 없음). 그림을 올린 뒤 새로고침하면 바로 바뀌고, 없던 그림은 10분마다 다시 확인합니다.
+- 화면 왼쪽 위 `자동` 배지를 누르면 아침 → 낮 → 노을 → 밤 → 자동 순으로 미리보기 됩니다.
 
 ## 채티(ChatGPT)와 같이 쓰기
 1. ChatGPT → 설정 → 커넥터 → GitHub 연결 → `pickle-office` 저장소 선택(읽기·쓰기)
