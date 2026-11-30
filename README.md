@@ -1,7 +1,7 @@
 # 픽클 오피스 · 3D 오션뷰 합동 비서실
 
 달빛 바다가 보이는 3D 미니어처 사무실에서 **피클이**와 **채티(ChatGPT)** 가 같은 책상을 쓰는 합동 비서실입니다.
-**츄츄**(개인 비서)도 채티 옆 4번 자리에 합류했습니다.
+**츄츄**(개인 비서)는 왼쪽 아래 3번 자리에 앉아 있습니다.
 정적 페이지(GitHub Pages)이고, 상태는 `data/office-state.json` **파일 하나**로만 움직입니다.
 
 - 사이트: https://cngiddksla3-beep.github.io/pickle-office/
@@ -22,7 +22,7 @@ assets/bg-night.png      시간대 배경 20:00–06:00 KST
 assets/pickle.png        피클이 아바타 (ㅍ 모양 초록 캐릭터)
 assets/chatty.png        채티 아바타 (흰-파랑 데스크 로봇)
 assets/chuchu.png        츄츄 아바타 (분홍 토끼 모양 캐릭터)
-assets/chuchu-cut.png    츄츄 전신 컷 (4번 자리 인형)
+assets/chuchu-cut.png    츄츄 전신 컷 (3번 자리 인형, 앉은 자세)
 assets/*-cut.png         배경이 제거된 전신 컷(좌석 위 인형)
 ```
 
