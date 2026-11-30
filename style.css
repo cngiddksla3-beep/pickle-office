@@ -1091,7 +1091,7 @@ body.is-locked { overflow: hidden; }
 
 @media (max-width: 620px) {
   :root { --r-card: 18px; }
-  /* 좁은 화면에서는 위쪽 HUD가 앉은 캐릭터(특히 1번 자리 피클이)의 이름표를 가리지 않도록
+  /* 좁은 화면에서는 위쪽 HUD가 앉은 캐릭터(특히 1번 자리 마럽츄)의 이름표를 가리지 않도록
      시계는 비어 있는 왼쪽 위로, 자동 배지는 오른쪽 위로 나눠 놓고 시간대 배지는 숨깁니다. */
   .hud--left { left: auto; right: 10px; }
   .hud--right { left: 10px; right: auto; }

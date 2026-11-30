@@ -1,6 +1,6 @@
 # 픽클 오피스 · 3D 오션뷰 합동 비서실
 
-달빛 바다가 보이는 3D 미니어처 사무실에서 **피클이 대표**와 **채티(ChatGPT)**, **츄츄**(개인 비서)가 각자 책상에 앉아 일하는 합동 비서실입니다.
+달빛 바다가 보이는 3D 미니어처 사무실에서 **마럽츄 대표**와 **채티(ChatGPT)**, **츄츄**(개인 비서)가 각자 책상에 앉아 일하는 합동 비서실입니다.
 정적 페이지(GitHub Pages · Firebase Hosting)이고, 화면 데이터는 **Cloud Firestore `office/state` 문서 하나**에서 읽어옵니다.
 
 - 사이트: https://cngiddksla3-beep.github.io/pickle-office/
@@ -26,10 +26,10 @@ assets/bg-morning.png    시간대 배경 06:00–11:00 KST — 아침 (일출·
 assets/bg-day.png        시간대 배경 11:00–17:00 KST — 낮 (맑은 코발트 하늘·파란 바다)
 assets/bg-sunset.png     시간대 배경 17:00–20:00 KST — 노을 (램프·간접조명 ON)
 assets/bg-night.jpg      시간대 배경 20:00–06:00 KST — 밤 (기본 office-bg.jpg 와 동일 그림)
-assets/pickle.png        피클이 아바타 (여성 대표 얼굴 컷)
+assets/pickle.png        마럽츄 아바타 (여성 대표 얼굴 컷)
 assets/chatty.png        채티 아바타 (흰-파랑 데스크 로봇)
 assets/chuchu.png        츄츄 아바타 (분홍 토끼 모양 캐릭터)
-assets/pickle-cut.png    피클이 대표 컷 (위쪽 카운터 뒤에 앉은 상반신, 초록 정장)
+assets/pickle-cut.png    마럽츄 대표 컷 (위쪽 카운터 뒤에 앉은 상반신, 초록 정장)
 assets/chatty-cut.png    채티 컷 (오른쪽 책상 의자에 등지고 앉은 뒷모습)
 assets/chuchu-cut.png    츄츄 컷 (왼쪽 책상 의자에 등지고 앉은 뒷모습)
 ```
@@ -46,7 +46,7 @@ assets/chuchu-cut.png    츄츄 컷 (왼쪽 책상 의자에 등지고 앉은 �
   "members": [
     {
       "id": "pickle",
-      "name": "피클이",
+      "name": "마럽츄",
       "role": "대표 · 리빙·블로그 총괄",
       "status": "여유",                 // 배지에 보이는 말
       "statusType": "free",             // free | busy | wait | away
@@ -58,7 +58,7 @@ assets/chuchu-cut.png    츄츄 컷 (왼쪽 책상 의자에 등지고 앉은 �
       "logs":  [{ "time": "2026-11-30T15:20:00+09:00", "text": "기록" }]
     }
   ],
-  "feed": [{ "id": "seed-1", "author": "@피클이", "text": "메모", "time": "2026-11-30T15:22:00+09:00" }]
+  "feed": [{ "id": "seed-1", "author": "@마럽츄", "text": "메모", "time": "2026-11-30T15:22:00+09:00" }]
 }
 ```
 
@@ -118,13 +118,13 @@ assets/chuchu-cut.png    츄츄 컷 (왼쪽 책상 의자에 등지고 앉은 �
 {
   "sender": "추향아",              // 보낸 사람 표시 이름
   "senderId": "<firebase uid>",
-  "target": "피클이",              // 전체 | 피클이 | 채티 | 츄츄 | ""(없음)
-  "mentions": ["피클이"],           // 본문의 @멘션 목록
+  "target": "마럽츄",              // 전체 | 마럽츄 | 채티 | 츄츄 | ""(없음)
+  "mentions": ["마럽츄"],           // 본문의 @멘션 목록
   "text": "본문 (최대 5,000자)",
   "attachments": [                 // 이미지·파일 (base64 data URL, 개당 800KB·합계 2MB까지)
     { "name": "사진.png", "type": "image/png", "size": 12345, "dataUrl": "data:image/png;base64,..." }
   ],
-  "replyTo": { "id": "-Nx…", "sender": "피클이", "text": "원문 앞부분" },  // 없으면 null
+  "replyTo": { "id": "-Nx…", "sender": "마럽츄", "text": "원문 앞부분" },  // 없으면 null
   "status": "pending",             // pending(미답변) | working(진행중) | answered(완료)
   "createdAt": 1700000000000,      // 서버 타임스탬프(ms)
   "createdAtISO": "2026-11-30T13:00:00.000Z",
@@ -138,5 +138,5 @@ assets/chuchu-cut.png    츄츄 컷 (왼쪽 책상 의자에 등지고 앉은 �
 - 입력창은 `Enter` 전송 / `Shift+Enter` 줄바꿈, 5,000자 카운터, 빠른 `@멘션`, 사진·파일 첨부(끌어다 놓기 포함).
 
 ### 5분 감시(예약 작업) — 아직 등록 전
-`/messages` 를 5분마다 확인해 `status != "answered"` 이고 `@피클이` 또는 `@전체` 인 메시지를 처리하고,
+`/messages` 를 5분마다 확인해 `status != "answered"` 이고 `@마럽츄` 또는 `@전체` 인 메시지를 처리하고,
 답장을 `POST` 한 뒤 원문 `status` 를 `"answered"` 로 `PATCH` 하는 예약 작업은 **아직 등록하지 않았습니다**.

@@ -22,7 +22,7 @@
     office: { name: "픽클 오피스", subtitle: "3D 오션뷰 합동 비서실", timezone: TZ, nightStart: 20, nightEnd: 6 },
     repo: { owner: "cngiddksla3-beep", name: "pickle-office", branch: "main", pagesUrl: "https://cngiddksla3-beep.github.io/pickle-office/" },
     members: [
-      { id: "pickle", name: "피클이", role: "대표 · 리빙·블로그 총괄", status: "여유", statusType: "free", accent: "#7bbf3f", avatar: "assets/pickle.png", seat: { x: 62.6, y: 29.4, pose: "desk", figure: "assets/pickle-cut.png" }, summary: "상태를 불러오지 못했어요." },
+      { id: "pickle", name: "마럽츄", role: "대표 · 리빙·블로그 총괄", status: "여유", statusType: "free", accent: "#7bbf3f", avatar: "assets/pickle.png", seat: { x: 62.6, y: 29.4, pose: "desk", figure: "assets/pickle-cut.png" }, summary: "상태를 불러오지 못했어요." },
       { id: "chatty", name: "채티", role: "ChatGPT · 전략기획·원고", status: "업무 중", statusType: "busy", accent: "#3b8fd8", avatar: "assets/chatty.png", seat: { x: 79.0, y: 61.3, pose: "chair", figure: "assets/chatty-cut.png" }, summary: "상태를 불러오지 못했어요." },
       { id: "seat-3", name: "츄츄", role: "개인 비서 · 일정·생활·업무", status: "여유", statusType: "free", accent: "#f29cb8", avatar: "assets/chuchu.png", seat: { x: 24.2, y: 73.9, pose: "chair", figure: "assets/chuchu-cut.png" }, summary: "상태를 불러오지 못했어요." },
       { id: "seat-4", name: "합류 대기", role: "친구·가족 픽클", status: "대기", statusType: "wait", accent: "#8c6fbd", open: true, seat: { x: 60, y: 83 }, summary: "비어 있는 자리예요." }

@@ -23,7 +23,7 @@
   const MAX_FILES = 3;
   const MAX_FILE_BYTES = 800 * 1024;
   const MAX_TOTAL_BYTES = 2 * 1024 * 1024;
-  const MENTION_NAMES = ["피클이", "채티", "츄츄", "전체"];
+  const MENTION_NAMES = ["마럽츄", "채티", "츄츄", "전체"];
 
   const $ = function (sel) { return document.querySelector(sel); };
 
@@ -309,7 +309,7 @@
       return wrap;
     }
     strong.textContent = "아직 지시가 없어요";
-    p.textContent = "아래에 하고 싶은 일을 적으면 피클이·채티·츄츄에게 바로 전달돼요.";
+    p.textContent = "아래에 하고 싶은 일을 적으면 마럽츄·채티·츄츄에게 바로 전달돼요.";
     wrap.appendChild(strong);
     wrap.appendChild(p);
     return wrap;
@@ -529,7 +529,7 @@
   }
 
   function appendMentionedText(parent, text) {
-    const re = new RegExp("@(피클이|채티|츄츄|전체)", "g");
+    const re = new RegExp("@(마럽츄|채티|츄츄|전체)", "g");
     let last = 0;
     let m;
     while ((m = re.exec(text)) !== null) {
