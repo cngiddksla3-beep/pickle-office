@@ -1058,6 +1058,7 @@ body.is-locked { overflow: hidden; }
   .pill--phase { font-size: 8.8px; padding: 6px 9px; }
   .pill--bg { font-size: 8.4px; padding: 6px 9px; letter-spacing: .02em; }
   .pill--bg__dot { display: none; }
+  .pill--tag { display: none; } /* 좁은 화면에서는 배경·시계 배지에 자리를 내줌 */
   .seat { transform: translate(-50%, -100%) scale(.92); }
   .seat:hover { transform: translate(-50%, -100%) scale(.96); }
   .seat__badge { padding: 4px 9px 4px 4px; gap: 6px; }

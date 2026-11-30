@@ -302,16 +302,20 @@
     return { auto, previewSlot };
   }
 
-  function tickClock() {
-    const p = kstParts(new Date());
-    clockEl.textContent = `${p.hour}:${p.minute}:${p.second}`;
-    const { auto, previewSlot } = updateBgBtn();
+  function renderPhase(auto, previewSlot) {
     const shown = previewSlot || auto;
-
     phaseEl.textContent = previewSlot
       ? `${shown.label} ${shown.from}–${shown.to} · 미리보기`
       : `${shown.label} ${shown.from}–${shown.to} KST`;
     BG_SLOTS.forEach((s) => phaseEl.classList.toggle(`is-${s.key}`, s.key === shown.key));
+    return shown;
+  }
+
+  function tickClock() {
+    const p = kstParts(new Date());
+    clockEl.textContent = `${p.hour}:${p.minute}:${p.second}`;
+    const { auto, previewSlot } = updateBgBtn();
+    const shown = renderPhase(auto, previewSlot);
 
     /* re-sync only when the shown slot changed, or to retry a missing slot art */
     if (shown.key !== bgAppliedKey) {
@@ -327,6 +331,7 @@
     bgPreview = BG_PREVIEW_ORDER[(i + 1) % BG_PREVIEW_ORDER.length];
     const { auto, previewSlot } = updateBgBtn();
     const slot = previewSlot || auto;
+    renderPhase(auto, previewSlot);
 
     const known = bgLookup.get(slot.key);
     const src = known && known.src ? known.src : await bgSrcFor(slot.key);
