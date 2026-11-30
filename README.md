@@ -1,10 +1,16 @@
 # 픽클 오피스 · 3D 오션뷰 합동 비서실
 
 달빛 바다가 보이는 3D 미니어처 사무실에서 **피클이 대표**와 **채티(ChatGPT)**, **츄츄**(개인 비서)가 각자 책상에 앉아 일하는 합동 비서실입니다.
-정적 페이지(GitHub Pages)이고, 상태는 `data/office-state.json` **파일 하나**로만 움직입니다.
+정적 페이지(GitHub Pages · Firebase Hosting)이고, 화면 데이터는 **Cloud Firestore `office/state` 문서 하나**에서 읽어옵니다.
 
 - 사이트: https://cngiddksla3-beep.github.io/pickle-office/
 - 저장소: https://github.com/cngiddksla3-beep/pickle-office
+
+## 🔒 열람 잠금 (Firebase)
+- **지정된 구글 계정(`cngiddksla3@gmail.com`)으로 로그인한 사람만** 내용을 볼 수 있습니다.
+- 로그인하지 않았거나 다른 계정이면 오피스가 뿌옇게(blur) 가려지고 "Google 계정으로 로그인" 잠금 화면만 보입니다.
+- 업무·기록·공유 메모는 저장소 파일이 아니라 Firestore 에만 있고, 보안 규칙이 위 계정만 읽기/쓰기를 허용합니다. (`data/office-state.json` 은 제거됨)
+- 상태를 고치려면 Firebase Console → Firestore → `office` / `state` 문서를 수정합니다.
 
 ## 구성
 
