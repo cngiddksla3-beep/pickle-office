@@ -55,7 +55,8 @@
   /* ---------------------------------------------------------- state */
   let db = null;
   let auth = null;
-  let msgRef = null;
+  let msgRef = null;   // /messages (쓰기용 Reference)
+  let msgQuery = null; // /messages limitToLast(400) (구독용 Query)
   let me = null;
   const myName = function () {
     return (me && (me.displayName || (me.email || "").split("@")[0])) || "나";
@@ -157,16 +158,17 @@
 
   /* ---------------------------------------------------------- data */
   function startSync() {
-    if (!db || msgRef) return;
+    if (!db || msgQuery) return;
     paintConn();
-    msgRef = db.ref("messages").limitToLast(400);
-    msgRef.on("value", onData, onDataError);
+    msgRef = db.ref("messages");
+    msgQuery = msgRef.limitToLast(400);
+    msgQuery.on("value", onData, onDataError);
   }
 
   function stopSync() {
-    if (msgRef) {
-      msgRef.off("value", onData);
-      msgRef = null;
+    if (msgQuery) {
+      msgQuery.off("value", onData);
+      msgQuery = null;
     }
     messages = [];
     if (view === "live") render();
@@ -832,7 +834,15 @@
     };
 
     el.sendBtn.disabled = true;
-    msgRef.push(payload).then(function () {
+    let sending;
+    try {
+      sending = msgRef.push(payload);
+    } catch (err) {
+      el.sendBtn.disabled = false;
+      toast("보내지 못했어요: " + (err && err.message ? err.message : err));
+      return;
+    }
+    sending.then(function () {
       el.input.value = "";
       pendingFiles = [];
       clearReply();
