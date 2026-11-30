@@ -1065,7 +1065,10 @@ body.is-locked { overflow: hidden; }
   .pill--tag { display: none; } /* 좁은 화면에서는 배경·시계 배지에 자리를 내줌 */
   .seat { transform: translate(-50%, -100%) scale(.92); }
   .seat:hover { transform: translate(-50%, -100%) scale(.96); }
-  .seat__badge { padding: 4px 9px 4px 4px; gap: 6px; }
+  .seat__badge { padding: 3px 8px 3px 3px; gap: 6px; margin-bottom: 3px; }
+  .seat__avatar { width: 20px; }
+  .seat__name { font-size: 10px; }
+  .seat__role { font-size: 7px; }
   .seat__fig { width: clamp(40px, 11vw, 62px); height: clamp(40px, 11vw, 62px); }
   .panel { max-height: 92vh; border-radius: 20px; }
   .panel__head { padding: 14px 14px 12px; gap: 10px; }
