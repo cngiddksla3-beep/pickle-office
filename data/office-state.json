@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T21:14:49+09:00",
+  "updatedAt": "2026-11-30T21:18:47+09:00",
   "office": {
     "name": "픽클 오피스",
     "subtitle": "3D 오션뷰 합동 비서실",
@@ -26,7 +26,7 @@
       "avatar": "assets/pickle.png",
       "seat": {
         "x": 61.1,
-        "y": 29.3,
+        "y": 28.4,
         "figure": "assets/pickle-cut.png"
       },
       "summary": "마럽츄 블로그 운영과 댓글·답방, 키워드 지수 확인을 맡아요. 정기 루틴은 잠시 멈춰 두고, 물어볼 때만 움직여요.",
@@ -81,7 +81,7 @@
       "avatar": "assets/chatty.png",
       "seat": {
         "x": 79.2,
-        "y": 60.5,
+        "y": 58.3,
         "figure": "assets/chatty-cut.png"
       },
       "summary": "GitHub 커넥터 연결 및 이슈 생성 테스트 완료. 전략기획과 원고 업무 요청을 기다려요.",
@@ -137,7 +137,7 @@
       "avatar": "assets/chuchu.png",
       "seat": {
         "x": 62.9,
-        "y": 82.0,
+        "y": 80.0,
         "figure": "assets/chuchu-cut.png"
       },
       "summary": "츄츄님의 개인 비서 츄츄예요. 채티 옆자리에 합류했어요.",
