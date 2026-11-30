@@ -865,8 +865,8 @@ body.is-locked { overflow: hidden; }
 
 .steps li {
   counter-increment: step;
-  display: grid;
-  grid-template-columns: 24px 1fr;
+  display: flex;
+  align-items: flex-start;
   gap: 10px;
   font-size: 13px;
   line-height: 1.62;
@@ -875,8 +875,10 @@ body.is-locked { overflow: hidden; }
 
 .steps li::before {
   content: counter(step);
+  flex: none;
   width: 22px;
   height: 22px;
+  margin-top: 1px;
   border-radius: 50%;
   display: grid;
   place-items: center;
