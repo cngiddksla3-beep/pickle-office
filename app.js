@@ -240,7 +240,7 @@
 
       btn.innerHTML = `
         <span class="seat__badge">
-          <span class="seat__avatar">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : `<span>${esc((m.name || "?")[0])}</span>`}</span>
+          <span class="seat__avatar${m.avatar ? "" : " seat__avatar--empty"}">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : `<span aria-hidden="true">+</span>`}</span>
           <span class="seat__meta">
             <span class="seat__name">${esc(m.name)}</span>
             <span class="seat__role">${esc(m.role)}</span>
