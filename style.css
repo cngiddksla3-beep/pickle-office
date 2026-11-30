@@ -1092,6 +1092,10 @@ body.is-locked { overflow: hidden; }
   .pill--tag { display: none; } /* 좁은 화면에서는 배경·시계 배지에 자리를 내줌 */
   .seat { transform: translate(-50%, -100%) scale(.92); }
   .seat:hover { transform: translate(-50%, -100%) scale(.96); }
+  /* 4:3으로 잘리는 화면에서는 위쪽 HUD(시계·배경 배지)와 이름표가 겹치지 않게 조금 내림 */
+  .seat[data-id="pickle"] { --y-shift: 5.5%; }
+  .seat[data-id="chatty"] { --y-shift: 0.5%; }
+  .seat[data-id="seat-3"] { --y-shift: 1.5%; }
   .seat__badge { padding: 3px 9px 3px 3px; gap: 5px; margin-bottom: 3px; }
   /* 좁은 화면에서는 이름만 남긴 작은 이름표 (역할·상태는 아래 상세 카드에) */
   .seat__role { display: none; }
