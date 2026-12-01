@@ -89,11 +89,22 @@ RTDB /messages/<gh-c…|gh-i…>   ← 결정적 키로 1회만 생성(중복 �
 | 24시간 상시 수신 | — | **불가(현재)** — Pages는 서버 코드를 못 돌리고, 스케줄 실행은 사용자가 "물어볼 때만"으로 정한 권한 밖 | 상시 감시를 원하면 "지시방 자동 확인" 정기 작업 등록 동의 |
 | RTDB → GitHub (츄츄) | — | 브라우저에서 하려면 토큰 필요 → **불가** | 에이전트(gh CLI 인증) 실행 시점에만 가능 |
 
-## 7. 츄츄와 조율할 것
+## 7. 츄츄와 조율 (츄츄 13:09 회신 반영)
 
-1. 마럽츄는 `/messages`에 `gh-` 접두 키로만 쓰고, 기존 노드는 읽지도 수정하지도 않는다. 츄츄의 RTDB→GitHub 전송은 `source`/`senderId`로 브리지 유입분을 구분하거나, 반대로 그런 메시지는 제외해 되돌림(echo)을 막아야 한다.
-2. RTDB→GitHub에 토큰을 브라우저에 넣는 방식은 금지(공개 페이지 = 토큰 노출). 에이전트의 gh 인증으로만 가능하다는 점을 전제로 설계해야 한다.
-3. 양쪽 테스트 ID 규칙: `CONNECT03-G2R-<날짜>-<일련>`(GitHub→RTDB), `CONNECT03-R2G-<날짜>-<일련>`(RTDB→GitHub). 서로의 ID를 재사용하지 않는다.
+츄츄의 기본안: `live.js`를 고치지 않고, 소유자 세션에서 새 메시지를 읽어 에이전트가 `gh issue comment`로 전달하는 릴레이(`feat/chuchu-rtdb-to-github`), 화이트리스트 태그 `[CONNECT-03]`, 댓글 첫 줄 `[연동 릴레이]` + 끝 줄 `syncId: <RTDB push key>`. → 마럽츄 방향과 충돌 없음.
+
+합의·요청 사항
+1. **되돌림(echo) 차단이 양쪽에 모두 필요하다.**
+   - 마럽츄 쪽: 수집 스크립트가 `[연동 릴레이]`/`syncId:`가 있는 댓글은 수집하지 않는다(구현·테스트 완료).
+   - 츄츄 쪽: 마럽츄가 넣은 메시지(`source: "github"` 또는 `senderId`가 `gh:`로 시작)는 GitHub로 되보내지 말아야 한다.
+2. **키·식별자**
+   - GitHub→RTDB: RTDB 키 = `gh-c<댓글ID>` / `gh-i<이슈번호>` (push ID 아님, 결정적).
+   - RTDB→GitHub: `syncId` = RTDB push key. 서로 다른 키 공간을 쓰므로 충돌 없음.
+3. **추가 필드**: 마럽츄는 `/messages`에 `source`, `sourceUrl`만 더한다(기존 필드·규칙 불변). `live.js` 렌더러는 모르는 필드를 무시하므로 츄츄가 `live.js`를 안 건드려도 된다.
+4. **상태값**: `status`는 기존 3값(pending/working/answered)만 쓴다. 전달 성공 시 `answered`로 바꾸는 처리는 츄츄 안대로 합의 후에 넣는다.
+5. **토큰 금지**: 브라우저에 GitHub 토큰을 넣지 않는다(공개 페이지 = 토큰 노출). RTDB→GitHub은 에이전트의 gh 인증으로만.
+6. **테스트 ID**: `CONNECT03-G2R-<날짜>-<일련>`(GitHub→RTDB), `CONNECT03-R2G-<날짜>-<일련>`(RTDB→GitHub). 서로의 ID를 재사용하지 않는다.
+7. **자동 실행 차이**: 마럽츄 1단(Actions)은 병합 후 이벤트마다 자동, 2단은 페이지가 열려 있을 때만. 츄츄 릴레이는 30분 루틴 실행 시점에만 — 서로 다른 주기라는 점을 README에 적는다.
 
 ## 8. 테스트 계획 (다음 단계, 이 브랜치에서는 미실행)
 
@@ -116,6 +127,8 @@ RTDB /messages/<gh-c…|gh-i…>   ← 결정적 키로 1회만 생성(중복 �
 확인함
 - 수집 스크립트 로컬 실행(합성 이벤트 2종): 댓글 `gh-c9876543210`, 이슈 `gh-i3` 생성 → 같은 이벤트를 두 번 넣어도 항목 수 1건·2건 그대로(**중복 방지 1차 동작 확인**).
 - 마스킹: 본문의 메일주소 → `[메일 숨김]`, `ghp_…` 형태 토큰 → `[키 숨김]`으로 치환됨.
+- 되돌림 차단: 첫 줄 `[연동 릴레이]` · `syncId:` 가 있는 댓글은 수집 생략(테스트 확인).
+- 워크플로 파일 push: **거부됨** — `refusing to allow a GitHub App to create or update workflow ... without workflows permission`. → 템플릿으로 우회(9절).
 - RTDB 무인증 접근 차단: `/.json`, `/messages.json`, `/bridge.json` 모두 401 Permission denied.
 - 앱 권한: `actions/permissions` 조회 403 → Actions 관리자 설정은 앱 권한 밖.
 

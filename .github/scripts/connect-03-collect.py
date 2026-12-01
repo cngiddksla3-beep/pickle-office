@@ -27,6 +27,10 @@ TOKEN_RE = re.compile(
 )
 PEM_RE = re.compile(r"-----BEGIN[\s\S]*?-----END[^-]*-----")
 
+# 되돌림(echo) 차단: 츄츄의 RTDB→GitHub 릴레이 댓글은 다시 수집하지 않는다.
+#   릴레이 댓글은 첫 줄이 "[연동 릴레이]" 이고 끝에 "syncId: <RTDB 키>" 를 쓴다.
+RELAY_RE = re.compile(r"^\s*`?\[연동 릴레이\]|^\s*syncId\s*:", re.MULTILINE)
+
 
 def clean(value):
     text = "" if value is None else str(value)
@@ -43,6 +47,9 @@ def build_entry(event):
     if comment:
         if not (comment.get("body") or "").strip():
             print("빈 댓글 — 수집 생략")
+            return None
+        if RELAY_RE.search(comment.get("body") or ""):
+            print("RTDB→GitHub 릴레이 댓글 — 되돌림 방지를 위해 수집 생략")
             return None
         return {
             "id": "gh-c%s" % comment.get("id"),
