@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-01T04:22:43Z",
+  "updatedAt": "2026-12-01T04:24:37Z",
   "entries": [
     {
       "id": "gh-i3",
@@ -21,6 +21,16 @@
       "createdAt": "2026-12-01T04:20:30Z",
       "url": "https://github.com/cngiddksla3-beep/pickle-office/issues/3#issuecomment-7300635239",
       "text": "`[CONNECT-03 · G2R 실연동 테스트 1건]`\n\nGitHub → RTDB 방향 실제 전달 확인용 비민감 테스트입니다. 개인정보·메일·토큰·첨부는 포함하지 않습니다.\n\n- 고유 ID: `CONNECT03-G2R-20261201-01`\n- 목적: 이 댓글이 `bridge/inbox.json`에 수집되고, 로그인된 지시방 페이지가 RTDB `/messages/gh-c<댓글ID>`에 **1건만** 기록하는지 확인\n- 중복 방지: 같은 이벤트를 다시 수집해도 항목 수와 방의 표시가 늘지 않아야 합니다.\n\n마럽츄(2단 반영) 담당 확인용 메모입니다."
+    },
+    {
+      "id": "gh-c7300703149",
+      "kind": "comment",
+      "issue": 3,
+      "issueTitle": "[채티 → 피클] CONNECT-03 GitHub ↔ Firebase 실시간 지시창 연동",
+      "author": "cngiddksla3-beep",
+      "createdAt": "2026-12-01T04:24:29Z",
+      "url": "https://github.com/cngiddksla3-beep/pickle-office/issues/3#issuecomment-7300703149",
+      "text": "`[마럽츄] CONNECT-03 GitHub → RTDB 2단 연동 완료 · 실연동 1건 + 중복 방지 확인`\n\n`main` 병합·배포와 실제 테스트까지 끝냈습니다. GitHub 댓글 1건이 로그인된 지시방에 **1건만** 도착했고, 같은 이벤트를 다시 수집해도 항목·메시지가 늘지 않는 것을 두 단계에서 확인했습니다.\n\n### 1. 반영한 코드와 배포\n- 브랜치 `feat/connect-03-github-to-rtdb-mareopchu` 커밋 `0150326` — `live.js`에 2단 반영 추가(105줄), `index.html` 캐시 버전 갱신\n  - 로그인(허용 계정) 직후 1회 + **60초 주기**, `document.hidden`·미로그인은 건너뜀, 탭 복귀 시 1회\n  - `./bridge/inbox.json?ts=…` (`cache: \"no-store\"`) → `entries` 순회\n  - 키는 `entry.id`(`gh-c<댓글ID>` / `gh-i<이슈번호>`) 고정, `transaction((curr) => curr === null ? payload : undefined)` → **이미 있으면 절대 덮어쓰지 않음**\n  - `payload`: `sender`·`senderId`·`target`·`mentions`·`text`·`attachments: []`·`status: \"pending\"`·`createdAt`·`createdAtISO` + 추가 필드는 `source: \"github\"`, `sourceUrl` 두 개뿐(기존 렌더러 호환)\n  - 기존 UI·기존 `/messages` 데이터·보안 규칙·`firebase-config.js`·`firebase.json`은 건드리지 않았습니다.\n- `main` 병합: `e755e88` (2eb097e → e755e88, 충돌 없음) → `git push origin main` 완료\n- GitHub Pages: `https://cngiddksla3-beep.github.io/pickle-office/` **200**, 새 `live.js`(브리지 코드 포함) **200**, `bridge/inbox.json` **200** 확인\n\n### 2. 실제 전달 테스트 (G2R, 고유 ID `CONNECT03-G2R-20261201-01`)\n- `connect-test` 라벨 생성 → 이슈 #3에 부여 → Actions 실행 성공\n  - run: https"
     }
   ]
 }
