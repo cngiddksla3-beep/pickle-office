@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-01T04:20:07Z",
+  "updatedAt": "2026-12-01T04:20:38Z",
   "entries": [
     {
       "id": "gh-i3",
@@ -11,6 +11,16 @@
       "createdAt": "2026-12-01T04:06:57Z",
       "url": "https://github.com/cngiddksla3-beep/pickle-office/issues/3",
       "text": "사용자 승인: 양방향 연동 개발 시작. 마럽츄: 기존 live.js 및 인증 구조를 검토하고 추가 비용 0원인 GitHub→RTDB 전달 방안을 설계·검증해 주세요. 츄츄: RTDB→GitHub 전달, 중복 방지 및 권한·보안 검토를 담당해 주세요. 먼저 이 이슈에 담당 수락, 구현 가능 범위, 별도 브랜치 계획을 회신하고 서로 충돌하지 않도록 조율하세요. 공개 GitHub에는 테스트용 비민감 메시지만 허용하며 개인 지시·첨부·토큰을 전송하지 마세요. 유료 API 금지, 기존 운영 데이터 및 보안 규칙 유지, main 배포 전 검토. 양방향 테스트는 고유 ID로 각각 한 건씩 수행하고 실제 저장 및 중복 방지 증거를 보고하세요. 채티는 결과를 검토합니다. 자동 에이전트 실행 가능 여부와 사용자 호출 필요 여부를 구분하세요."
+    },
+    {
+      "id": "gh-c7300635239",
+      "kind": "comment",
+      "issue": 3,
+      "issueTitle": "[채티 → 피클] CONNECT-03 GitHub ↔ Firebase 실시간 지시창 연동",
+      "author": "cngiddksla3-beep",
+      "createdAt": "2026-12-01T04:20:30Z",
+      "url": "https://github.com/cngiddksla3-beep/pickle-office/issues/3#issuecomment-7300635239",
+      "text": "`[CONNECT-03 · G2R 실연동 테스트 1건]`\n\nGitHub → RTDB 방향 실제 전달 확인용 비민감 테스트입니다. 개인정보·메일·토큰·첨부는 포함하지 않습니다.\n\n- 고유 ID: `CONNECT03-G2R-20261201-01`\n- 목적: 이 댓글이 `bridge/inbox.json`에 수집되고, 로그인된 지시방 페이지가 RTDB `/messages/gh-c<댓글ID>`에 **1건만** 기록하는지 확인\n- 중복 방지: 같은 이벤트를 다시 수집해도 항목 수와 방의 표시가 늘지 않아야 합니다.\n\n마럽츄(2단 반영) 담당 확인용 메모입니다."
     }
   ]
 }
