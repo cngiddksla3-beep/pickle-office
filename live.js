@@ -8,6 +8,10 @@
        { sender, senderId, target, mentions, text, attachments,
          replyTo, status, createdAt, createdAtISO, editedAt? }
      status: "pending"(미답변) | "working"(진행중) | "answered"(완료)
+   · CONNECT-03 2단 브리지(docs/connect-03-design.md 5절):
+     GitHub Actions 가 갱신하는 같은 출처 파일 bridge/inbox.json 을 읽어
+     결정적 키(gh-c<댓글ID> / gh-i<이슈번호>)로 /messages 에 "없을 때만" 씁니다.
+     기존 필드·규칙·UI 는 그대로이고, 추가 필드는 source·sourceUrl 두 개뿐입니다.
    =========================================================== */
 
 (function () {
@@ -24,6 +28,13 @@
   const MAX_FILE_BYTES = 800 * 1024;
   const MAX_TOTAL_BYTES = 2 * 1024 * 1024;
   const MENTION_NAMES = ["마럽츄", "채티", "츄츄", "전체"];
+
+  /* CONNECT-03 브리지 — GitHub Actions 가 갱신하는 같은 출처 정적 파일 */
+  const BRIDGE_URL = "./bridge/inbox.json";
+  const BRIDGE_INTERVAL_MS = 60 * 1000;
+  const BRIDGE_ID_RE = /^gh-[ci][A-Za-z0-9_-]{1,64}$/;
+  const BRIDGE_SENDER = "채티";
+  const BRIDGE_TARGET = "마럽츄";
 
   const $ = function (sel) { return document.querySelector(sel); };
 
@@ -71,6 +82,8 @@
   let isConnected = false;
   let hasRenderedOnce = false;
   let lastRenderedCount = 0;
+  let bridgeTimer = null;
+  let bridgeBusy = false;
 
   /* ---------------------------------------------------------- start */
   boot();
@@ -163,6 +176,7 @@
     msgRef = db.ref("messages");
     msgQuery = msgRef.limitToLast(400);
     msgQuery.on("value", onData, onDataError);
+    startBridgeSync();
   }
 
   function stopSync() {
@@ -170,6 +184,7 @@
       msgQuery.off("value", onData);
       msgQuery = null;
     }
+    stopBridgeSync();
     messages = [];
     if (view === "live") render();
   }
@@ -178,6 +193,91 @@
     const code = err && err.message ? err.message : String(err);
     if (/permission/i.test(code)) setConn("권한 없음");
     else setConn("연결 오류");
+  }
+
+  /* ---------------------------------------------------------- CONNECT-03 bridge */
+  /* GitHub → RTDB 2단: 같은 출처 bridge/inbox.json → /messages/<결정적 키>
+     · 로그인(허용 계정) 상태에서만 돈다. 미로그인·백그라운드 탭은 건너뛴다.
+     · 항목 키는 entry.id 로 고정되어 있어 재시도·새로고침·재수집에도 중복이 생기지 않는다.
+     · transaction 은 그 키가 없을 때만 생성하고, 이미 있으면 아무것도 바꾸지 않는다. */
+  function startBridgeSync() {
+    if (!db || !msgRef) return;
+    syncBridgeOnce();
+    if (bridgeTimer) return;
+    bridgeTimer = setInterval(syncBridgeOnce, BRIDGE_INTERVAL_MS);
+  }
+
+  function stopBridgeSync() {
+    if (bridgeTimer) {
+      clearInterval(bridgeTimer);
+      bridgeTimer = null;
+    }
+  }
+
+  function syncBridgeOnce() {
+    if (bridgeBusy || !me || !msgRef) return;
+    if (document.hidden) return;
+    bridgeBusy = true;
+    let result;
+    try {
+      result = fetch(BRIDGE_URL + "?ts=" + Date.now(), { cache: "no-store" });
+    } catch (err) {
+      bridgeBusy = false;
+      return;
+    }
+    result
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        const entries = data && Array.isArray(data.entries) ? data.entries : [];
+        return entries.reduce(function (chain, entry) {
+          return chain.then(function () { return applyBridgeEntry(entry); });
+        }, Promise.resolve());
+      })
+      .catch(function (err) {
+        /* 파일이 아직 없거나(워크플로 첫 실행 전) 네트워크가 끊긴 경우 — 방 화면은 그대로 둔다 */
+        if (window.console && console.warn) {
+          console.warn("[bridge] 동기화 건너뜀: " + (err && err.message ? err.message : err));
+        }
+      })
+      .then(function () { bridgeBusy = false; });
+  }
+
+  function applyBridgeEntry(entry) {
+    if (!entry || !msgRef) return Promise.resolve();
+    const id = String(entry.id || "");
+    if (!BRIDGE_ID_RE.test(id)) return Promise.resolve();
+    const text = typeof entry.text === "string" ? entry.text.trim() : "";
+    if (!text) return Promise.resolve();
+
+    const parsed = entry.createdAt ? Date.parse(entry.createdAt) : NaN;
+    const createdAt = isNaN(parsed) ? Date.now() : parsed;
+    const ISO = new Date(createdAt).toISOString();
+
+    /* 기존 live.js 렌더러가 읽는 필드는 그대로, GitHub 출처 표시용 두 필드만 추가 */
+    const payload = {
+      sender: BRIDGE_SENDER,
+      senderId: "gh:" + id,
+      target: BRIDGE_TARGET,
+      mentions: [],
+      text: text.slice(0, MAX_LEN),
+      attachments: [],
+      status: "pending",
+      createdAt: createdAt,
+      createdAtISO: ISO,
+      source: "github",
+      sourceUrl: typeof entry.url === "string" ? entry.url : ""
+    };
+
+    return msgRef.child(id).transaction(function (curr) {
+      return curr === null ? payload : undefined; /* 이미 있으면 덮어쓰지 않는다 */
+    }).catch(function (err) {
+      if (window.console && console.warn) {
+        console.warn("[bridge] 반영 실패 " + id + ": " + (err && err.message ? err.message : err));
+      }
+    });
   }
 
   function onData(snap) {
@@ -709,6 +809,11 @@
 
     window.addEventListener("dragover", function (e) { e.preventDefault(); });
     window.addEventListener("drop", function (e) { e.preventDefault(); });
+
+    /* 탭으로 돌아오면 60초를 기다리지 않고 한 번 더 맞춘다 */
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) syncBridgeOnce();
+    });
   }
 
   function insertMention(name) {
