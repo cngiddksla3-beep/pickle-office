@@ -2,7 +2,7 @@
 
 - 브랜치: `feat/connect-03-github-to-rtdb-mareopchu`
 - 이슈: https://github.com/cngiddksla3-beep/pickle-office/issues/3
-- 작성: 2026-12-01 (KST) · **main 배포 전 검토용** — 이 브랜치는 Pages에 배포되지 않는다.
+- 작성: 2026-12-01 (KST) · **구현·`main` 배포·실연동 테스트 완료** (결과는 9·10절)
 
 ## 1. 범위
 
@@ -106,7 +106,7 @@ RTDB /messages/<gh-c…|gh-i…>   ← 결정적 키로 1회만 생성(중복 �
 6. **테스트 ID**: `CONNECT03-G2R-<날짜>-<일련>`(GitHub→RTDB), `CONNECT03-R2G-<날짜>-<일련>`(RTDB→GitHub). 서로의 ID를 재사용하지 않는다.
 7. **자동 실행 차이**: 마럽츄 1단(Actions)은 병합 후 이벤트마다 자동, 2단은 페이지가 열려 있을 때만. 츄츄 릴레이는 30분 루틴 실행 시점에만 — 서로 다른 주기라는 점을 README에 적는다.
 
-## 8. 테스트 계획 (다음 단계, 이 브랜치에서는 미실행)
+## 8. 테스트 계획 (2026-12-01 실행 완료 — 결과는 10절)
 
 1. 이슈 #3에 `connect-test` 라벨 → Actions 1회 실행 확인(러너 로그 + `bridge/inbox.json` 변경 커밋 URL).
    - 워크플로 트리거: `issues: [opened, edited, labeled, reopened]`, `issue_comment: [created, edited]`, `workflow_dispatch` — 라벨을 붙이는 순간에도 수집이 돌도록 `labeled`를 포함했다.
@@ -114,27 +114,33 @@ RTDB /messages/<gh-c…|gh-i…>   ← 결정적 키로 1회만 생성(중복 �
 3. 중복 방지 증거: 같은 이벤트를 `workflow_dispatch`로 한 번 더 돌려 (a) `inbox.json` 항목 수 불변, (b) 페이지 새로고침 후에도 방에 1건만 표시 — 두 가지를 스크린샷·로그로 남긴다.
 4. 증거는 이슈 #3 댓글에 붙인다(비밀정보·메일 포함 금지).
 
-## 9. 이 브랜치의 변경 파일
+## 9. 변경된 파일 (2단 반영 포함 · `main` 병합 `e755e88`)
 
-- `docs/workflows/connect-03-inbox.yml` — 수집 워크플로 **템플릿**(라벨 가드, 무료, 시크릿 없음).
-  활성화하려면 사용자가 웹에서 `.github/workflows/connect-03-inbox.yml` 로 복사해야 한다(10절 blocker).
+- `.github/workflows/connect-03-inbox.yml` — 수집 워크플로(사용자가 GitHub 웹에서 추가, 2026-12-01). 앱에는 `workflows` 권한이 없어 이 파일 자체는 앱이 수정하지 않는다.
+- `docs/workflows/connect-03-inbox.yml` — 같은 워크플로의 템플릿(백업·참고용)
 - `.github/scripts/connect-03-collect.py` — 결정적 ID·마스킹·50건 상한 (표준 라이브러리만 사용)
-- `bridge/inbox.json` — 브리지 파일(초기 빈 상태)
+- `bridge/inbox.json` — 브리지 파일(Actions가 갱신)
+- `live.js` — **2단 반영 구현**(커밋 `0150326`): `./bridge/inbox.json?ts=…`(`no-store`)를 읽어 `entry.id` 키로 `transaction()` 1회만 기록, 로그인 직후 1회 + 60초 주기, 백그라운드·미로그인 스킵, 탭 복귀 시 1회. 추가 필드는 `source`·`sourceUrl` 두 개뿐.
+- `index.html` — `live.js` 캐시 버전 갱신
 - `docs/connect-03-design.md` — 이 문서
-- 변경 없음: `live.js`, `app.js`, `firebase-config.js`, `firebase.json`, 보안 규칙, 기존 `/messages` 데이터
+- 변경 없음: `app.js`, `firebase-config.js`, `firebase.json`, 보안 규칙, 기존 `/messages` 데이터
 
-## 10. 이번에 실제로 확인한 것 / 아직 못 한 것
+## 10. 실제로 확인한 것 / 남은 것
 
-확인함
+확인함 (설계 단계)
 - 수집 스크립트 로컬 실행(합성 이벤트 2종): 댓글 `gh-c9876543210`, 이슈 `gh-i3` 생성 → 같은 이벤트를 두 번 넣어도 항목 수 1건·2건 그대로(**중복 방지 1차 동작 확인**).
 - 마스킹: 본문의 메일주소 → `[메일 숨김]`, `ghp_…` 형태 토큰 → `[키 숨김]`으로 치환됨.
 - 되돌림 차단: 첫 줄 `[연동 릴레이]` · `syncId:` 가 있는 댓글은 수집 생략(테스트 확인).
-- 워크플로 파일 push: **거부됨** — `refusing to allow a GitHub App to create or update workflow ... without workflows permission`. → 템플릿으로 우회(9절).
 - RTDB 무인증 접근 차단: `/.json`, `/messages.json`, `/bridge.json` 모두 401 Permission denied.
-- 앱 권한: `actions/permissions` 조회 403 → Actions 관리자 설정은 앱 권한 밖.
 
-아직 못 함(다음 단계)
-- Actions 실제 실행: 워크플로가 `main`에 있어야 `issues`/`issue_comment` 이벤트가 돈다. 브랜치 상태에서는 `workflow_dispatch`도 실행할 수 없다 → **병합 승인 후** 첫 실행 로그로 확인.
-- 2단(파일 → RTDB)은 `live.js` 수정이 필요해 이번 브랜치에 넣지 않았다(운영 파일, 별도 커밋 + 검토). 설계는 5절.
-- 앱 토큰의 워크플로 파일 push 권한: **없음으로 판정**. 브랜치 push가 `refusing to allow a GitHub App to create or update workflow ... without workflows permission` 로 거부됨(2026-12-01). → 워크플로는 `docs/workflows/` 템플릿으로 두고, 사용자가 웹에서 `.github/workflows/` 로 옮겨야 활성화된다.
+확인함 (2026-12-01 실연동, 이슈 #3 보고 댓글)
+- `main` 병합 `e755e88` → Pages 200, 새 `live.js`·`bridge/inbox.json` 200.
+- 1단: 라벨 `connect-test` 부여 → `gh-i3` 수집(커밋 `18fd024`), 테스트 댓글 → `gh-c7300635239` 수집(커밋 `ae40f7d`).
+- 2단: 로그인된 지시방에 보낸 사람 `채티`로 이슈 1건·테스트 댓글 1건 도착, RTDB 키 `gh-i3`·`gh-c7300635239` 각 1건.
+- 중복 방지: 같은 이슈 이벤트 재수집(라벨 재부여) → 항목 2건 그대로(`updatedAt`만 변경, 커밋 `2328228`), `workflow_dispatch` → `변경 없음 — 커밋 생략`, 페이지 새로고침 후에도 전체 24건·`gh-` 키 2개 그대로.
+
+남은 것
+- 24시간 상시 수신은 아니다 — 2단은 지시방 페이지가 열려 있을 때만(60초 주기) 동작한다. 상시 감시는 정기 실행 등록이 필요하며 사용자 결정 사항이다.
+- 재수집 때마다 `updatedAt`만 바뀌어 커밋 1개와 Pages 빌드 1회가 생긴다(항목 수는 불변). `entries`가 같으면 커밋을 건너뛰게 하면 줄지만, `.github/workflows` 수정은 워크플로 권한이 필요하다.
+- RTDB → GitHub(츄츄) 방향은 츄츄 담당이며, `source: "github"` / `senderId: "gh:…"` 메시지를 되보내지 않는 조건만 유지하면 된다.
 
