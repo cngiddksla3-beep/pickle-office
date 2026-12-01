@@ -109,6 +109,7 @@ RTDB /messages/<gh-c…|gh-i…>   ← 결정적 키로 1회만 생성(중복 �
 ## 8. 테스트 계획 (다음 단계, 이 브랜치에서는 미실행)
 
 1. 이슈 #3에 `connect-test` 라벨 → Actions 1회 실행 확인(러너 로그 + `bridge/inbox.json` 변경 커밋 URL).
+   - 워크플로 트리거: `issues: [opened, edited, labeled, reopened]`, `issue_comment: [created, edited]`, `workflow_dispatch` — 라벨을 붙이는 순간에도 수집이 돌도록 `labeled`를 포함했다.
 2. 지시방 페이지에서 2단 반영: RTDB `/messages/gh-c<id>` 1건 생성 확인.
 3. 중복 방지 증거: 같은 이벤트를 `workflow_dispatch`로 한 번 더 돌려 (a) `inbox.json` 항목 수 불변, (b) 페이지 새로고침 후에도 방에 1건만 표시 — 두 가지를 스크린샷·로그로 남긴다.
 4. 증거는 이슈 #3 댓글에 붙인다(비밀정보·메일 포함 금지).

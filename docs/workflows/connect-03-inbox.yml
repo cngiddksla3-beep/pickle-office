@@ -16,7 +16,7 @@ name: "CONNECT-03 · GitHub → 지시방 브리지 (수집 단계)"
 
 on:
   issues:
-    types: [opened, edited]
+    types: [opened, edited, labeled, reopened]
   issue_comment:
     types: [created, edited]
   workflow_dispatch:
