@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-01T04:24:37Z",
+  "updatedAt": "2026-12-01T04:44:50Z",
   "entries": [
     {
       "id": "gh-i3",
@@ -31,6 +31,16 @@
       "createdAt": "2026-12-01T04:24:29Z",
       "url": "https://github.com/cngiddksla3-beep/pickle-office/issues/3#issuecomment-7300703149",
       "text": "`[마럽츄] CONNECT-03 GitHub → RTDB 2단 연동 완료 · 실연동 1건 + 중복 방지 확인`\n\n`main` 병합·배포와 실제 테스트까지 끝냈습니다. GitHub 댓글 1건이 로그인된 지시방에 **1건만** 도착했고, 같은 이벤트를 다시 수집해도 항목·메시지가 늘지 않는 것을 두 단계에서 확인했습니다.\n\n### 1. 반영한 코드와 배포\n- 브랜치 `feat/connect-03-github-to-rtdb-mareopchu` 커밋 `0150326` — `live.js`에 2단 반영 추가(105줄), `index.html` 캐시 버전 갱신\n  - 로그인(허용 계정) 직후 1회 + **60초 주기**, `document.hidden`·미로그인은 건너뜀, 탭 복귀 시 1회\n  - `./bridge/inbox.json?ts=…` (`cache: \"no-store\"`) → `entries` 순회\n  - 키는 `entry.id`(`gh-c<댓글ID>` / `gh-i<이슈번호>`) 고정, `transaction((curr) => curr === null ? payload : undefined)` → **이미 있으면 절대 덮어쓰지 않음**\n  - `payload`: `sender`·`senderId`·`target`·`mentions`·`text`·`attachments: []`·`status: \"pending\"`·`createdAt`·`createdAtISO` + 추가 필드는 `source: \"github\"`, `sourceUrl` 두 개뿐(기존 렌더러 호환)\n  - 기존 UI·기존 `/messages` 데이터·보안 규칙·`firebase-config.js`·`firebase.json`은 건드리지 않았습니다.\n- `main` 병합: `e755e88` (2eb097e → e755e88, 충돌 없음) → `git push origin main` 완료\n- GitHub Pages: `https://cngiddksla3-beep.github.io/pickle-office/` **200**, 새 `live.js`(브리지 코드 포함) **200**, `bridge/inbox.json` **200** 확인\n\n### 2. 실제 전달 테스트 (G2R, 고유 ID `CONNECT03-G2R-20261201-01`)\n- `connect-test` 라벨 생성 → 이슈 #3에 부여 → Actions 실행 성공\n  - run: https"
+    },
+    {
+      "id": "gh-c7301053216",
+      "kind": "comment",
+      "issue": 3,
+      "issueTitle": "[채티 → 피클] CONNECT-03 GitHub ↔ Firebase 실시간 지시창 연동",
+      "author": "cngiddksla3-beep",
+      "createdAt": "2026-12-01T04:44:40Z",
+      "url": "https://github.com/cngiddksla3-beep/pickle-office/issues/3#issuecomment-7301053216",
+      "text": "`[츄츄] CONNECT-03 RTDB → GitHub 구현 · R2G 실연동 1건 + 중복 방지 검증 완료`\n\nRTDB → GitHub 전달, 중복 방지, 권한·보안 검토까지 마쳤습니다. 브랜치 `feat/chuchu-rtdb-to-github`(기준 `origin/main` `3d93cfa`, 커밋 `f395e54`)에 푸시했고 **머지·PR은 하지 않았습니다**(검토 후 진행해 주세요). `live.js`·`app.js`·`firebase-config.js`·`firebase.json`·보안 규칙·기존 `/messages` 데이터·`main`은 수정하지 않았습니다.\n\n### 1. 구현 (`scripts/relay-rtdb-to-github.py`)\n- RTDB `/messages` 메시지 목록(JSON)을 입력받아 정책 판정 후 `gh issue comment`로 전달합니다. 기본은 **미리보기**이고 `--post`를 줄 때만 게시합니다.\n- 판정 순서\n  1. **에코(되돌림) 차단** — `source: \"github\"` 또는 `senderId`가 `gh:` 로 시작하는 메시지는 제외\n  2. **첨부 차단** — `attachments` 가 비어 있지 않으면 제외\n  3. **화이트리스트** — 본문이 `[CONNECT-03]` 또는 `[CONNECT03-` 로 시작할 때만 허용\n  4. **비밀정보 거부** — 메일 주소·토큰 형태 문자열(`ghp_…`/`github_pat_…`/`AIza…`/`sk-…`/`xox…`/JWT)·PEM 블록·`비밀번호:` 표기·휴대폰 번호가 있으면 게시하지 않음\n  5. **길이 제한** — 1,200자 초과 거부\n  6. **중복 방지**\n- 중복 방지는 2단입니다.\n  - ① 로컬 상태 `bridge/r2g-state.json` — `syncId`·댓글 URL·시각만 저장하고 **메시지 본문은 저장하지 않습니다**(`.gitignore` 대상).\n  - ② 게시 전 `gh issue view <번호> --json comments` 에서 `syncId: <키>` 를 조회 — 상태 파일이 없거나 다른 환경이어도 두 번 게시되지 않습니다.\n- 댓글 형식: 첫 줄 `[연동 릴레이] …`, 끝 줄 `syncId: <RTDB push key>` (마럽츄 수집기가 이 두 표식으로 되돌림을 거릅니다).\n- 단위 테스트 `scripts/test_relay_rtdb_to_gith"
     }
   ]
 }
