@@ -850,6 +850,20 @@
       if (!snap.exists) throw new Error("office/state 문서가 없습니다");
       const data = snap.data() || {};
       if (!Array.isArray(data.members)) data.members = [];
+      data.members = data.members.map((m) => {
+        if (!m || m.open) return m;
+        if (m.id === "seat-4" || /챗티츄츄/.test(m.name || "")) {
+          const seat = m.seat ? { ...m.seat } : { x: 60, y: 83 };
+          if (!seat.pose) seat.pose = "chair";
+          if (!seat.figure) seat.figure = "assets/chatty-chuchu-cut.png";
+          return {
+            ...m,
+            avatar: m.avatar || "assets/chatty-chuchu.png",
+            seat
+          };
+        }
+        return m;
+      });
       if (!Array.isArray(data.feed)) data.feed = [];
       const changed = !state || JSON.stringify(state.updatedAt) !== JSON.stringify(data.updatedAt);
       state = data;

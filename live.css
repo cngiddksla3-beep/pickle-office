@@ -190,9 +190,11 @@ body:not(.is-locked) .page { min-height: calc(100dvh - var(--bar-h)); }
 .teamchip--pickle img { box-shadow: 0 0 0 1.5px rgba(123, 191, 63, .65); }
 .teamchip--chatty img { box-shadow: 0 0 0 1.5px rgba(59, 143, 216, .65); }
 .teamchip--chuchu img { box-shadow: 0 0 0 1.5px rgba(242, 156, 184, .75); }
+.teamchip--chatty-chuchu img { box-shadow: 0 0 0 1.5px rgba(140, 111, 189, .75); }
 .teamchip--pickle:hover { border-color: rgba(123, 191, 63, .55); }
 .teamchip--chatty:hover { border-color: rgba(59, 143, 216, .55); }
 .teamchip--chuchu:hover { border-color: rgba(242, 156, 184, .65); }
+.teamchip--chatty-chuchu:hover { border-color: rgba(140, 111, 189, .65); }
 .live__title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
 .live__desc { margin: 4px 0 0; font-size: 11.5px; color: #857460; }
 
@@ -378,12 +380,15 @@ body:not(.is-locked) .page { min-height: calc(100dvh - var(--bar-h)); }
 .msg.is-agent[data-persona="pickle"] .msg__avatar { box-shadow: 0 4px 12px -6px rgba(79, 122, 43, .45), 0 0 0 2px rgba(123, 191, 63, .75); }
 .msg.is-agent[data-persona="chatty"] .msg__avatar { box-shadow: 0 4px 12px -6px rgba(47, 95, 150, .45), 0 0 0 2px rgba(59, 143, 216, .75); }
 .msg.is-agent[data-persona="chuchu"] .msg__avatar { box-shadow: 0 4px 12px -6px rgba(180, 82, 118, .45), 0 0 0 2px rgba(242, 156, 184, .85); }
+.msg.is-agent[data-persona="chatty-chuchu"] .msg__avatar { box-shadow: 0 4px 12px -6px rgba(114, 83, 166, .45), 0 0 0 2px rgba(140, 111, 189, .85); }
 .msg.is-agent[data-persona="pickle"] .msg__card { box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px rgba(123, 191, 63, .32); }
 .msg.is-agent[data-persona="chatty"] .msg__card { box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px rgba(59, 143, 216, .32); }
 .msg.is-agent[data-persona="chuchu"] .msg__card { box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px rgba(242, 156, 184, .42); }
+.msg.is-agent[data-persona="chatty-chuchu"] .msg__card { box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px rgba(140, 111, 189, .42); }
 .msg.is-agent[data-persona="pickle"] .msg__who { color: #40691f; }
 .msg.is-agent[data-persona="chatty"] .msg__who { color: #26649e; }
 .msg.is-agent[data-persona="chuchu"] .msg__who { color: #b44a6e; }
+.msg.is-agent[data-persona="chatty-chuchu"] .msg__who { color: #6c4ea3; }
 .msg__role {
   font-size: 9.5px;
   font-weight: 650;
