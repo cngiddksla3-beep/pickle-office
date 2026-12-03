@@ -139,12 +139,60 @@ body:not(.is-locked) .page { min-height: calc(100dvh - var(--bar-h)); }
 
 .live__head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 20px 12px;
+  flex-wrap: wrap;
+  padding: 15px 20px 12px;
   border-bottom: 1px solid rgba(62, 44, 30, .08);
 }
+.live__headleft { min-width: 0; }
+.live__headright {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.live__team {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.teamchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(62, 44, 30, .12);
+  background: #fffdf8;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4d3f31;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
+}
+.teamchip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -10px rgba(60, 42, 24, .5);
+}
+.teamchip img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  background: rgba(62, 44, 30, .06);
+  flex: none;
+}
+.teamchip--pickle img { box-shadow: 0 0 0 1.5px rgba(123, 191, 63, .65); }
+.teamchip--chatty img { box-shadow: 0 0 0 1.5px rgba(59, 143, 216, .65); }
+.teamchip--chuchu img { box-shadow: 0 0 0 1.5px rgba(242, 156, 184, .75); }
+.teamchip--pickle:hover { border-color: rgba(123, 191, 63, .55); }
+.teamchip--chatty:hover { border-color: rgba(59, 143, 216, .55); }
+.teamchip--chuchu:hover { border-color: rgba(242, 156, 184, .65); }
 .live__title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
 .live__desc { margin: 4px 0 0; font-size: 11.5px; color: #857460; }
 
@@ -292,13 +340,65 @@ body:not(.is-locked) .page { min-height: calc(100dvh - var(--bar-h)); }
   box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px rgba(62, 44, 30, .09);
   position: relative;
 }
+.msg.is-agent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(84%, 680px);
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+.msg__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  margin-top: 2px;
+  background: #fffdf9;
+  box-shadow: 0 4px 12px -6px rgba(60, 42, 24, .45), 0 0 0 2px rgba(62, 44, 30, .14);
+}
+.msg__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.msg__card {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 13px 9px;
+  border-radius: 6px 16px 16px 16px;
+  background: #fffdf9;
+  box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px rgba(62, 44, 30, .09);
+}
+.msg.is-agent[data-persona="pickle"] .msg__avatar { box-shadow: 0 4px 12px -6px rgba(79, 122, 43, .45), 0 0 0 2px rgba(123, 191, 63, .75); }
+.msg.is-agent[data-persona="chatty"] .msg__avatar { box-shadow: 0 4px 12px -6px rgba(47, 95, 150, .45), 0 0 0 2px rgba(59, 143, 216, .75); }
+.msg.is-agent[data-persona="chuchu"] .msg__avatar { box-shadow: 0 4px 12px -6px rgba(180, 82, 118, .45), 0 0 0 2px rgba(242, 156, 184, .85); }
+.msg.is-agent[data-persona="pickle"] .msg__card { box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px rgba(123, 191, 63, .32); }
+.msg.is-agent[data-persona="chatty"] .msg__card { box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px rgba(59, 143, 216, .32); }
+.msg.is-agent[data-persona="chuchu"] .msg__card { box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px rgba(242, 156, 184, .42); }
+.msg.is-agent[data-persona="pickle"] .msg__who { color: #40691f; }
+.msg.is-agent[data-persona="chatty"] .msg__who { color: #26649e; }
+.msg.is-agent[data-persona="chuchu"] .msg__who { color: #b44a6e; }
+.msg__role {
+  font-size: 9.5px;
+  font-weight: 650;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(62, 44, 30, .06);
+  color: #7d6c58;
+}
 .msg.is-me {
   align-self: flex-end;
   border-radius: 16px 16px 6px 16px;
   background: linear-gradient(180deg, #fbf2e2, var(--bubble-me));
   box-shadow: 0 8px 20px -18px rgba(60, 42, 24, .55), 0 0 0 1px var(--bubble-me-line);
 }
-.msg.is-answered { opacity: .82; }
+.msg.is-answered { opacity: .86; }
 
 .msg__top {
   display: flex;
@@ -422,6 +522,16 @@ button.badge:hover { filter: brightness(.96); }
 }
 .msg__act:hover { background: rgba(62, 44, 30, .08); color: #3d3125; }
 .msg__act.is-danger:hover { background: rgba(163, 66, 47, .12); color: #a3422f; }
+.msg__source {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 650;
+  color: #26649e;
+  text-decoration: none;
+  padding: 2px 6px;
+  border-radius: 7px;
+}
+.msg__source:hover { background: rgba(59, 143, 216, .1); text-decoration: underline; }
 
 .msg__editbox { margin-top: 4px; }
 .msg__editbox textarea {
@@ -497,16 +607,28 @@ button.badge:hover { filter: brightness(.96); }
   margin-right: 2px;
 }
 .mention {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: 1px solid rgba(62, 44, 30, .14);
   background: #fffdf8;
   border-radius: 999px;
-  padding: 4px 9px;
+  padding: 4px 10px 4px 6px;
   font: inherit;
   font-size: 11.5px;
   font-weight: 650;
   color: #6b5b49;
   cursor: pointer;
   white-space: nowrap;
+  flex: none;
+}
+.mention--allbtn { padding-left: 10px; }
+.mention__avatar {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
   flex: none;
 }
 .mention:hover { background: #fff; color: #3d3125; border-color: rgba(62, 44, 30, .26); }
@@ -627,13 +749,18 @@ button.badge:hover { filter: brightness(.96); }
   .appbar__brand strong { font-size: 12.5px; }
   .live { padding: 8px; }
   .live__shell { height: calc(100dvh - var(--bar-h) - 16px); border-radius: 18px; }
-  .live__head { padding: 13px 14px 10px; }
+  .live__head { padding: 12px 14px 10px; gap: 8px; }
+  .live__headright { width: 100%; justify-content: space-between; }
+  .teamchip span { font-size: 10.5px; }
+  .teamchip img { width: 20px; height: 20px; }
   .live__desc { display: none; }
   .filters { padding: 8px 10px; }
   .filters__row { gap: 7px; }
   .seg__btn { padding: 6px 9px; font-size: 11px; }
   .thread { padding: 12px 10px 14px; }
   .msg { max-width: 88%; }
+  .msg.is-agent { max-width: 94%; gap: 8px; }
+  .msg__avatar { width: 30px; height: 30px; }
   .msg__img { width: 108px; height: 108px; }
   .composer { padding: 8px 10px 10px; }
   .composer__hint { display: none; }

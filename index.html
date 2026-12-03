@@ -13,7 +13,7 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="stylesheet" href="style.css?v=20261201e">
-<link rel="stylesheet" href="live.css?v=20261201a">
+<link rel="stylesheet" href="live.css?v=20261203a">
 </head>
 <body class="is-locked" data-view="office">
 
@@ -102,11 +102,24 @@
     <div class="live__shell">
 
       <div class="live__head">
-        <div>
+        <div class="live__headleft">
           <h2 class="live__title">실시간 지시</h2>
           <p class="live__desc">마럽츄 · 채티 · 츄츄에게 바로 지시하고 답을 받는 방</p>
         </div>
-        <span class="live__conn is-off" id="liveConn"><i aria-hidden="true"></i><span id="liveConnText">연결 중…</span></span>
+        <div class="live__headright">
+          <div class="live__team" aria-label="함께하는 비서">
+            <button class="teamchip teamchip--pickle" type="button" data-mention="마럽츄" title="@마럽츄 멘션 넣기">
+              <img src="assets/pickle.png" alt="마럽츄"><span>마럽츄</span>
+            </button>
+            <button class="teamchip teamchip--chatty" type="button" data-mention="채티" title="@채티 멘션 넣기">
+              <img src="assets/chatty.png" alt="채티"><span>채티</span>
+            </button>
+            <button class="teamchip teamchip--chuchu" type="button" data-mention="츄츄" title="@츄츄 멘션 넣기">
+              <img src="assets/chuchu.png" alt="츄츄"><span>츄츄</span>
+            </button>
+          </div>
+          <span class="live__conn is-off" id="liveConn"><i aria-hidden="true"></i><span id="liveConnText">연결 중…</span></span>
+        </div>
       </div>
 
       <div class="filters" id="filters">
@@ -140,10 +153,10 @@
 
         <div class="composer__mentions">
           <span class="composer__mentionlabel">빠른 멘션</span>
-          <button class="mention" type="button" data-mention="마럽츄">@마럽츄</button>
-          <button class="mention" type="button" data-mention="채티">@채티</button>
-          <button class="mention" type="button" data-mention="츄츄">@츄츄</button>
-          <button class="mention" type="button" data-mention="전체">@전체</button>
+          <button class="mention mention--pickle" type="button" data-mention="마럽츄"><img class="mention__avatar" src="assets/pickle.png" alt="">@마럽츄</button>
+          <button class="mention mention--chatty" type="button" data-mention="채티"><img class="mention__avatar" src="assets/chatty.png" alt="">@채티</button>
+          <button class="mention mention--chuchu" type="button" data-mention="츄츄"><img class="mention__avatar" src="assets/chuchu.png" alt="">@츄츄</button>
+          <button class="mention mention--allbtn" type="button" data-mention="전체">✨ @전체</button>
         </div>
 
         <textarea class="composer__input" id="input" maxlength="5000" rows="2"
@@ -219,7 +232,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=20261201b"></script>
-<script src="live.js?v=20261201f"></script>
+<script src="live.js?v=20261203a"></script>
 <script src="app.js?v=20261201e"></script>
 </body>
 </html>

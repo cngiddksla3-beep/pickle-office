@@ -36,6 +36,34 @@
   const BRIDGE_SENDER = "채티";
   const BRIDGE_TARGET = "마럽츄";
 
+  const PERSONAS = {
+    pickle: { key: "pickle", name: "마럽츄", avatar: "assets/pickle.png", role: "대표 · 리빙·블로그" },
+    chatty: { key: "chatty", name: "채티", avatar: "assets/chatty.png", role: "ChatGPT · 전략·원고" },
+    chuchu: { key: "chuchu", name: "츄츄", avatar: "assets/chuchu.png", role: "개인 비서 · 일정·생활" }
+  };
+
+  function resolvePersona(m) {
+    if (!m) return null;
+    if (m.source === "github") return PERSONAS.chatty;
+    const sender = String(m.sender || "");
+    if (/마럽츄|피클/.test(sender)) return PERSONAS.pickle;
+    if (/채티/.test(sender)) return PERSONAS.chatty;
+    if (/츄츄/.test(sender)) return PERSONAS.chuchu;
+    const text = String(m.text || "");
+    const hit = text.match(/^\s*(?:[`*\s]*)?\[(마럽츄|피클|채티|츄츄)\]/);
+    if (hit) {
+      if (hit[1] === "채티") return PERSONAS.chatty;
+      if (hit[1] === "츄츄") return PERSONAS.chuchu;
+      return PERSONAS.pickle;
+    }
+    return null;
+  }
+
+  function safeHttpUrl(u) {
+    const s = String(u || "").trim();
+    return /^https?:\/\//i.test(s) ? s : "";
+  }
+
   const $ = function (sel) { return document.querySelector(sel); };
 
   /* ---------------------------------------------------------- elements */
@@ -296,7 +324,9 @@
         status: normStatus(v.status),
         createdAt: typeof v.createdAt === "number" ? v.createdAt : (Date.parse(v.createdAtISO) || 0),
         createdAtISO: v.createdAtISO || "",
-        editedAt: v.editedAt || v.editedAtISO || null
+        editedAt: v.editedAt || v.editedAtISO || null,
+        source: typeof v.source === "string" ? v.source : "",
+        sourceUrl: typeof v.sourceUrl === "string" ? v.sourceUrl : ""
       });
     });
     list.sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
@@ -425,18 +455,44 @@
   }
 
   function messageNode(m) {
-    const isMe = !!(me && m.senderId === me.uid);
+    const persona = resolvePersona(m);
+    const isMe = !persona && !!(me && m.senderId === me.uid);
     const art = document.createElement("article");
-    art.className = "msg" + (isMe ? " is-me" : "") + (m.status === "answered" ? " is-answered" : "");
+    art.className = "msg" + (persona ? " is-agent" : "") + (isMe ? " is-me" : "") + (m.status === "answered" ? " is-answered" : "");
     art.dataset.id = m.id;
+    if (persona) art.dataset.persona = persona.key;
+
+    if (persona) {
+      const av = document.createElement("span");
+      av.className = "msg__avatar";
+      const img = document.createElement("img");
+      img.src = persona.avatar;
+      img.alt = persona.name;
+      img.loading = "lazy";
+      av.appendChild(img);
+      art.appendChild(av);
+    }
+
+    const card = persona ? document.createElement("div") : art;
+    if (persona) {
+      card.className = "msg__card";
+      art.appendChild(card);
+    }
 
     const top = document.createElement("div");
     top.className = "msg__top";
 
     const who = document.createElement("span");
     who.className = "msg__who";
-    who.textContent = m.sender || "알 수 없음";
+    who.textContent = persona ? persona.name : (m.sender || "알 수 없음");
     top.appendChild(who);
+
+    if (persona && persona.role) {
+      const role = document.createElement("span");
+      role.className = "msg__role";
+      role.textContent = persona.role;
+      top.appendChild(role);
+    }
 
     const time = document.createElement("span");
     time.className = "msg__time";
@@ -457,7 +513,7 @@
       ed.textContent = "(수정됨)";
       top.appendChild(ed);
     }
-    art.appendChild(top);
+    card.appendChild(top);
 
     if (m.replyTo && (m.replyTo.text || m.replyTo.sender)) {
       const q = document.createElement("div");
@@ -468,23 +524,23 @@
       q.appendChild(document.createTextNode(String(m.replyTo.text || "").slice(0, 140)));
       q.title = "원문으로 이동";
       q.addEventListener("click", function () { jumpTo(m.replyTo && m.replyTo.id); });
-      art.appendChild(q);
+      card.appendChild(q);
     }
 
     if (editing && editing.id === m.id) {
-      art.appendChild(editNode(m));
+      card.appendChild(editNode(m));
     } else {
       const body = document.createElement("div");
       body.className = "msg__text";
       appendMentionedText(body, m.text);
-      art.appendChild(body);
+      card.appendChild(body);
     }
 
     if (m.attachments.length) {
       const files = document.createElement("div");
       files.className = "msg__files";
       m.attachments.forEach(function (a) { files.appendChild(attachmentNode(a)); });
-      art.appendChild(files);
+      card.appendChild(files);
     }
 
     const acts = document.createElement("div");
@@ -517,7 +573,18 @@
       delBtn.addEventListener("click", function () { removeMessage(m); });
       acts.appendChild(delBtn);
     }
-    art.appendChild(acts);
+
+    const srcUrl = safeHttpUrl(m.sourceUrl);
+    if (srcUrl) {
+      const srcLink = document.createElement("a");
+      srcLink.className = "msg__source";
+      srcLink.href = srcUrl;
+      srcLink.target = "_blank";
+      srcLink.rel = "noopener";
+      srcLink.textContent = "GitHub ↗";
+      acts.appendChild(srcLink);
+    }
+    card.appendChild(acts);
 
     return art;
   }
