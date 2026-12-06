@@ -755,7 +755,7 @@
             <div class="draft-top">
               <div>
                 <span class="tag ${done ? "purple" : ""}">${done ? "발행 완료" : "발행 가능"}</span>
-                <span style="font-size:12.5px;color:var(--muted);margin-left:6px;">#${p.id} · ${p.date} · ${p.ai_keyword || p.keyword}</span>
+                <span style="font-size:12.5px;color:var(--muted);margin-left:6px;">#${p.id} · ${p.date} · ${p.ai_keyword || p.keyword}${p.draft_note ? ` · ${p.draft_note}` : ""}</span>
               </div>
               <div style="display:flex;gap:6px;">
                 <button class="btn-mini" data-toggle-body type="button">본문 보기</button>
