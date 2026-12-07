@@ -315,6 +315,7 @@
     .avatar.a1 { background: var(--green-soft); color: var(--green-dark); }
     .avatar.a2 { background: var(--purple-soft); color: var(--purple-text); }
     .avatar.a3 { background: var(--warn-soft); color: var(--warn-text); }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; border-radius: 14px; display: block; }
     .team-name { font-size: 14.5px; font-weight: 800; margin: 0 0 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .team-role { font-size: 12.5px; color: var(--green-dark); font-weight: 700; margin: 0 0 5px; }
     .team-duty { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0; }
@@ -400,6 +401,28 @@
     }
     .set-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
     .copy-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin: 0 0 12px;
+    }
+    @media (max-width: 700px) { .video-grid { grid-template-columns: 1fr; } }
+    .video-tile {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+    .video-tile video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+    .video-tile .slide-foot { background: var(--surface-soft); }
 
     .hook-panel { border: 1px dashed var(--border); border-radius: 12px; padding: 0 12px; margin: 8px 0 12px; }
     .hook-panel.open { border-style: solid; background: var(--surface-soft); }
@@ -694,7 +717,7 @@
     };
 
     const STATUSES = ["전체", "제작완료", "검수중", "발행완료"];
-    const FIELDS = ["전체", "지금픽·이슈", "리빙·꿀팁", "AI·테크"];
+    const FIELDS = ["전체", "이슈·사연", "생활·꿀팁", "트렌드"];
     const MENTION_NAMES = ["피클 츄츄", "츄츄", "클로드", "마럽츄", "전체"];
 
     const $ = (id) => document.getElementById(id);
@@ -778,12 +801,44 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         saveBlob(await r.blob(), name);
       } catch (e) {
-        toast("이미지를 저장하지 못했어요: " + e.message);
+        toast("파일을 저장하지 못했어요: " + e.message);
       }
     }
+    /* 캡션 .txt — 제목 + 본문 캡션 + 해시태그 + AI 고지 */
+    function captionText(set) {
+      const lines = [];
+      lines.push("[" + (set.hook_title || set.topic || "카드뉴스") + "]");
+      lines.push("");
+      lines.push(String(set.caption || ""));
+      lines.push("");
+      lines.push(String(set.hashtags || ""));
+      lines.push("");
+      lines.push(String(set.ai_notice || "이미지는 AI로 생성한 가상 이미지입니다."));
+      const credit = set.credit || "이슈트렌드 편집 · Pickle AI Village";
+      if (credit) { lines.push(""); lines.push(credit); }
+      return lines.join("\n");
+    }
+
+    function downloadText(name, text) {
+      const blob = new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" });
+      saveBlob(blob, name);
+    }
+
+    function videoExt(v) {
+      const m = String((v && v.src) || "").match(/\.(mp4|webm|mov|m4v)(?:$|\?)/i);
+      return m ? "." + m[1].toLowerCase() : ".mp4";
+    }
+    function videoFileName(set, v, idx) {
+      const base = (v && v.name) ? String(v.name) : safeName((set.hook_title || set.topic) + "_영상" + (idx + 1));
+      const clean = base.replace(/[\\/:*?"<>|\s]+/g, "_");
+      return /\.(mp4|webm|mov|m4v)$/i.test(clean) ? clean : clean + videoExt(v);
+    }
+
+    /* 전체 저장 — 이미지 전부 + 영상 전부 + caption.txt 를 한 ZIP 으로 */
     async function downloadZip(set, btn) {
       const imgs = (set.slides || []).filter((s) => s.src);
-      if (!imgs.length) { toast("저장할 이미지가 없어요"); return; }
+      const vids = (set.videos || []).filter((v) => v.src);
+      if (!imgs.length && !vids.length) { toast("저장할 이미지나 영상이 없어요"); return; }
       const orig = btn.textContent;
       btn.disabled = true; btn.textContent = "ZIP 만드는 중…";
       try {
@@ -793,6 +848,13 @@
           if (!r.ok) throw new Error(im.name + " (HTTP " + r.status + ")");
           fetched.push({ name: im.name, data: new Uint8Array(await r.arrayBuffer()) });
         }
+        for (let i = 0; i < vids.length; i++) {
+          const v = vids[i];
+          const r = await fetch(v.src);
+          if (!r.ok) throw new Error((v.name || "영상") + " (HTTP " + r.status + ")");
+          fetched.push({ name: videoFileName(set, v, i), data: new Uint8Array(await r.arrayBuffer()) });
+        }
+        fetched.push({ name: "caption.txt", data: new TextEncoder().encode(captionText(set)) });
         let blob;
         if (window.JSZip) {
           const zip = new JSZip();
@@ -801,8 +863,8 @@
         } else {
           blob = buildZipBlob(fetched);
         }
-        saveBlob(blob, safeName(set.hook_title || set.topic) + "_" + fetched.length + "장.zip");
-        toast(fetched.length + "장 ZIP 저장 완료");
+        saveBlob(blob, safeName(set.hook_title || set.topic) + "_" + fetched.length + "개파일.zip");
+        toast("이미지 " + imgs.length + "장" + (vids.length ? " · 영상 " + vids.length + "개" : "") + " · caption.txt 저장 완료");
       } catch (e) {
         toast("ZIP 생성 실패: " + e.message);
       } finally {
@@ -820,63 +882,83 @@
       { key: "thumb_notext", title: "1번 썸네일에 글자가 없다", desc: "사진 안에 문구·로고가 들어가면 인스타 썸네일에서 잘려 보여요." },
       { key: "size_ok", title: "규격이 1080×1440 또는 1080×1920 이다", desc: "캐러셀은 3:4, 릴스 커버는 9:16. 늘어난 이미지는 잘라서 다시 저장합니다." },
       { key: "ai_notice", title: "AI 이미지 고지 문구가 들어 있다", desc: "마지막 장이나 캡션에 'AI로 생성한 가상 이미지' 안내를 남깁니다." },
-      { key: "caption_cta", title: "캡션에 CTA와 해시태그가 있다", desc: "저장·공유 유도 한 줄과 #지금픽 해시태그를 함께 넣습니다." }
+      { key: "caption_cta", title: "캡션에 출처·마무리 문구·해시태그가 있다", desc: "출처 한 줄과 ‘더 다양한 소식은 @issuetrend_’, #이슈트렌드 해시태그를 함께 넣습니다." }
     ];
 
     /* ---------------- 지시문 프롬프트 ---------------- */
     const PROMPTS = {
       quick: () => {
-        const topic = "여기에 주제나 뉴스 URL";
+        const topic = "여기에 주제·뉴스·영상 링크";
         return [
-          "[카드뉴스 제작 요청 · 지금픽]",
-          "주제/뉴스: " + topic,
+          "[카드뉴스 제작 요청 · 이슈트렌드]",
+          "주제/소재: " + topic,
           "형식: 인스타 캐러셀 1080×1440 (릴스 커버는 1080×1920)",
           "",
-          "@클로드 — 후킹 후보 10개를 만들고 1~3위를 골라 주세요. 최종 제목 1개와 지금픽 톤 캡션(CTA 포함), 해시태그, 슬라이드 2~4 본문을 정리해 주세요.",
-          "@츄츄 — 1번 썸네일은 글자 없는 AI 이미지로, 2~4번은 본문을 얹은 카드로 만들어 주세요. 저장 경로는 card-studio/images/<세트ID>/ 입니다.",
+          "@클로드 — 후킹 후보 10개(카진남식 2줄 대비)를 만들고 1~3위를 골라 주세요. 최종 제목 1개와 이슈트렌드 톤 캡션, 해시태그, 슬라이드 2~4 본문을 정리해 주세요.",
+          "@피클 츄츄 — 1번 썸네일은 글자 없는 AI 이미지로, 2~4번은 본문을 얹은 카드로 만들어 주세요. 영상 컷이 있으면 videos 배열에 함께 올려 주세요. 저장 경로는 card-studio/images/<세트ID>/ · card-studio/videos/<세트ID>/ 입니다.",
           "",
-          "확인 기준: 1번 썸네일 무텍스트 / 1080×1440 규격 / 마지막 장 AI 이미지 고지 / 사실과 다른 내용·출처 조작 금지.",
+          "확인 기준: 1번 썸네일 무텍스트 / 1080×1440 규격 / 마지막 장 AI 이미지 고지 / 방송사·언론사 기사 제목 그대로 옮기지 않기 / 사실·출처 조작 금지.",
           "완료되면 card-studio/data/cardnews-data.json 의 sets 배열에 세트를 추가해 주세요."
         ].join("\n");
       },
       claude: () => [
-        "[카드뉴스 기획 요청 · 클로드]",
-        "아래 주제나 뉴스 URL로 인스타 카드뉴스 한 세트를 기획해 주세요.",
+        "[카드뉴스 기획 요청 · 클로드 · 이슈트렌드]",
+        "아래 주제나 뉴스·영상 링크로 인스타 카드뉴스 한 세트를 기획해 주세요.",
         "",
-        "· 주제/뉴스: (여기에 입력)",
+        "· 주제/소재: (여기에 입력)",
+        "· 채널: 이슈트렌드 (@issuetrend_)",
         "· 형식: 캐러셀 1080×1440 / 릴스 커버 1080×1920",
-        "· 톤: 지금픽 매거진 — 담담한 1인칭 에세이, 과장·공포 마케팅 금지, 확인 가능한 내용만",
-        "· 구성: 1번 썸네일(글자 없음) → 2번 문제 제기 → 3번 해결·정보 → 4번 마무리 + CTA",
         "",
-        "후킹 후보는 10개 만들고, 그중 1~3위를 rank 로 표시해 주세요.",
+        "[소재 원칙]",
+        "· 방송사·언론사 보도는 쓰지 않습니다. 기사 제목·앵커 멘트를 그대로 옮기지 말고, 일반인 바이럴 영상·실화·반전 상식 중에서 고릅니다.",
+        "· 확인되지 않은 사실·수치·출처는 만들지 말고, 확인이 필요하면 note 에 표시합니다.",
+        "",
+        "[후킹 — 2줄 대비]",
+        "· 카진남(@car.jin.nam) 방식: 1행은 일상·전제, 2행은 반전·손익. 예) \"관리비 20만원 나온 달\" / \"이 항목만 빼도 8만원 줄어요\"",
+        "· 와이낫매거진(@whynotmag_)처럼 짧고 세게, 궁금증을 남기는 말투를 섞습니다.",
+        "· 한 줄 12~18자, 두 줄 합쳐 30자 안팎. 뉴스 제목을 그대로 쓰지 않습니다.",
+        "· 후보 10개를 만들고 1~3위를 rank 로 표시합니다.",
+        "",
+        "[캡션 구조 — 순서 지킬 것]",
+        "1) 첫 문장: 핵심 장면 한 줄",
+        "2) 짧은 문단 2~3개: 무슨 일이 있었는지 → 왜 그런지",
+        "3) 독자에게 던지는 질문 한 줄",
+        "4) 출처 한 줄 (확인한 기사·영상 링크만)",
+        "5) 마지막 줄: 더 다양한 소식은 @issuetrend_",
+        "6) AI 이미지 고지 안내",
+        "· \"~보도에 따르면\", \"주의가 필요합니다\", \"표지 사진은~\" 같은 딱딱한 문구는 쓰지 않습니다.",
+        "",
+        "[해시태그] #이슈트렌드 를 반드시 포함해 8~12개.",
+        "",
         "1번 썸네일에 쓸 이미지 프롬프트(영문, 사진 안에 글자 없이)도 slides[0].image_prompt 로 함께 주세요.",
         "",
         "출력은 아래 JSON 하나만 주세요.",
         "{",
         '  "topic": "",',
         '  "format": "캐러셀 1080×1440",',
-        '  "field": "지금픽·이슈 | 리빙·꿀팁 | AI·테크",',
-        '  "hooks": [{"rank":1,"text":"","note":""}],',
-        '  "hook_title": "최종 제목(후킹 1~3위 중 선택)",',
+        '  "field": "이슈·사연 | 생활·꿀팁 | 트렌드",',
+        '  "hooks": [{"rank":1,"line1":"","line2":"","text":"","note":""}],',
+        '  "hook_title": "최종 제목(후킹 1~3위 중 선택, 2줄은 줄바꿈)",',
         '  "slides": [{"num":1,"image_prompt":""},{"num":2,"title":"","body":""},{"num":3,"title":"","body":""},{"num":4,"title":"","body":""}],',
-        '  "caption": "지금픽 캡션 3~5문단 + CTA",',
-        '  "hashtags": "#지금픽 #...",',
-        '  "ai_notice": "이미지는 AI로 생성한 가상 이미지이며 실제 공간·제품과 다를 수 있습니다."',
+        '  "caption": "장면 → 설명 → 질문 → 출처 → 더 다양한 소식은 @issuetrend_ → AI 이미지 고지",',
+        '  "hashtags": "#이슈트렌드 #...",',
+        '  "ai_notice": "이미지는 AI로 생성한 가상 이미지이며 실제 장면과 다를 수 있습니다."',
         "}",
         "",
-        "주의: 실제 기사에 없는 사실·출처·수치를 만들지 말고, 확인이 필요하면 표시해 주세요."
+        "주의: 실제로 확인한 내용만 쓰고, 없는 사실·출처·수치를 만들지 마세요."
       ].join("\n"),
       chuchu: () => [
-        "[카드뉴스 이미지 제작 요청 · 피클 츄츄]",
-        "클로드가 넘긴 기획 JSON으로 카드뉴스 이미지를 만들어 주세요.",
+        "[카드뉴스 이미지·영상 제작 요청 · 피클 츄츄]",
+        "클로드가 넘긴 기획 JSON으로 카드뉴스 이미지와 영상을 만들어 주세요.",
         "",
         "1. 1번 썸네일은 사진 안에 글자를 넣지 마세요(무텍스트). 가상의 AI 이미지만 사용합니다.",
         "2. 규격: 인스타 캐러셀 1080×1440 / 릴스 커버 1080×1920 (PNG 또는 JPG)",
         "3. 2~4번 슬라이드: 제목·본문을 얹고 사방 여백 80px 이상, 폰트는 Noto Sans/Serif KR 계열",
         "4. 색: 딥그린 #0f5a33 · 크림 #f4f3ee · 화이트 카드, 모서리는 둥글게",
         "5. 저장: card-studio/images/<세트ID>/01_thumb_notext.png, 02.png, 03.png, 04.png",
-        "6. 마지막 장에 AI 이미지 고지 문구를 반드시 넣어 주세요.",
-        "7. 완성 후 card-studio/data/cardnews-data.json 의 sets 배열에 세트를 추가해 주세요.",
+        "6. 영상이 있으면 card-studio/videos/<세트ID>/ 에 .mp4 로 저장하고, sets 의 videos 배열에 { name, src, ratio, duration } 을 적어 주세요.",
+        "7. 마지막 장에 AI 이미지 고지 문구를 반드시 넣어 주세요.",
+        "8. 완성 후 card-studio/data/cardnews-data.json 의 sets 배열에 세트를 추가해 주세요.",
         "",
         "검수: 한 장씩 열어 글자 깨짐·손가락·로고·어색한 얼굴이 없는지 확인하고, 이상하면 다시 만들고 넘겨주세요.",
         "규격을 벗어난 이미지는 저장 전에 잘라내지 말고 다시 생성해 주세요."
@@ -886,6 +968,8 @@
         "저장 위치",
         "· 데이터: card-studio/data/cardnews-data.json  → sets 배열에 세트 추가",
         "· 이미지: card-studio/images/<세트ID>/01_thumb_notext.png, 02.png, 03.png, 04.png",
+        "· 영상: card-studio/videos/<세트ID>/<파일명>.mp4",
+        "· 캡션: 스튜디오의 ‘캡션 저장 (.txt)’ 과 ZIP 안의 caption.txt 로 자동 저장",
         "· 파일명은 영문·숫자·언더스코어만 사용",
         "",
         "세트 스키마",
@@ -893,26 +977,30 @@
         '  "id": "20261207-습도",',
         '  "sample": false,',
         '  "status": "제작완료 | 검수중 | 발행완료",',
-        '  "field": "지금픽·이슈 | 리빙·꿀팁 | AI·테크",',
+        '  "field": "이슈·사연 | 생활·꿀팁 | 트렌드",',
         '  "format": "캐러셀 1080×1440",',
         '  "size": "1080×1440",',
         '  "topic": "주제",',
         '  "hook_title": "선정 제목",',
-        '  "hooks": [{"rank":1,"text":"","note":""}],',
+        '  "hooks": [{"rank":1,"line1":"","line2":"","text":"","note":""}],',
         '  "slides": [{"num":1,"name":"01_thumb_notext.png","src":"images/<세트ID>/01_thumb_notext.png","notext":true,"caption":"썸네일"}],',
-        '  "caption": "지금픽 캡션 + CTA",',
-        '  "hashtags": "#지금픽 #...",',
+        '  "videos": [{"name":"reels.mp4","src":"videos/<세트ID>/reels.mp4","ratio":"9:16","duration":"00:21"}],',
+        '  "caption": "장면 → 설명 → 질문 → 출처 → 더 다양한 소식은 @issuetrend_ → AI 이미지 고지",',
+        '  "hashtags": "#이슈트렌드 #...",',
         '  "ai_notice": "AI 이미지 고지",',
-        '  "credit": "지금픽 편집 · Pickle AI Village",',
+        '  "credit": "이슈트렌드 편집 · Pickle AI Village",',
         '  "created_at": "YYYY-MM-DD",',
-        '  "by": ["클로드 (후킹·캡션)", "피클 츄츄 (이미지)"]',
+        '  "by": ["클로드 (후킹·캡션)", "피클 츄츄 (이미지·영상)"]',
         "}",
         "",
         "규칙",
         "1. slides[0](1번)은 반드시 글자 없는 이미지(notext: true)로 둡니다.",
-        "2. 확인되지 않은 사실·출처·수치를 만들지 않습니다.",
-        "3. .github/workflows/ 파일은 절대 수정·추가하지 않습니다(앱 권한 403).",
-        "4. main 브랜치에 커밋·푸시하면 30~60초 뒤 GitHub Pages에 반영됩니다."
+        "2. 영상이 없는 세트는 videos 를 빈 배열([])로 둡니다.",
+        "3. 캡션 첫 문장은 핵심 장면, 마지막 줄은 ‘더 다양한 소식은 @issuetrend_’.",
+        "4. 해시태그에는 #이슈트렌드 를 반드시 포함합니다.",
+        "5. 확인되지 않은 사실·출처·수치를 만들지 않습니다.",
+        "6. .github/workflows/ 파일은 절대 수정·추가하지 않습니다(앱 권한 403).",
+        "7. main 브랜치에 커밋·푸시하면 30~60초 뒤 GitHub Pages에 반영됩니다."
       ].join("\n")
     };
 
@@ -936,9 +1024,10 @@
       const sets = d.sets || [];
       const pubCount = sets.filter(isPublished).length;
 
+      const TEAM_AVATAR = { chuchu: "../assets/chuchu.png", claude: "../assets/claude.png", marupchu: "../assets/pickle.png" };
       const teamHtml = (d.team || []).map((t, i) => `
         <div class="team-card">
-          <div class="avatar a${i + 1}">${esc((t.name.split(" ").pop() || "").slice(0, 1))}</div>
+          <div class="avatar a${i + 1}">${TEAM_AVATAR[t.id] ? `<img src="${esc(TEAM_AVATAR[t.id])}" alt="${esc(t.name)}" />` : esc((t.name.split(" ").pop() || "").slice(0, 1))}</div>
           <div style="min-width:0;">
             <div class="team-name">${esc(t.name)} <span class="tag ${t.id === "marupchu" ? "warn" : t.id === "claude" ? "purple" : ""}">${esc(t.tag)}</span></div>
             <div class="team-role">${esc(t.role)}</div>
@@ -961,7 +1050,7 @@
         <div class="metric-grid">
           <div class="metric"><div class="metric-k">등록된 카드뉴스 세트</div><div class="metric-v">${sets.length}<small>세트</small></div></div>
           <div class="metric"><div class="metric-k">발행 완료</div><div class="metric-v">${pubCount}<small>/ ${sets.length}</small></div></div>
-          <div class="metric"><div class="metric-k">목표 채널</div><div class="metric-v" style="font-size:18px;">${esc(d.channel || "지금픽")}<small>${esc(d.account || "")}</small></div></div>
+          <div class="metric"><div class="metric-k">목표 채널</div><div class="metric-v" style="font-size:18px;">${esc(d.channel || "이슈트렌드")}<small>${esc(d.account || "@issuetrend_")}</small></div></div>
           <div class="metric"><div class="metric-k">지원 규격</div><div class="metric-v" style="font-size:15px;line-height:1.5;">${(d.specs || []).map((s) => esc(s.size)).join(" · ")}</div></div>
         </div>
 
@@ -974,7 +1063,7 @@
             <form class="quick-form" id="quickForm">
               <div class="field-row">
                 <label class="field-label" for="qTopic">주제 / 뉴스<span>한 줄 주제나 기사 URL</span></label>
-                <textarea class="textarea" id="qTopic" placeholder="예) 12월 실내 습도 관리&#10;또는 https://news.example.com/..."></textarea>
+                <textarea class="textarea" id="qTopic" placeholder="예) 새벽 아파트 주차장에서 찍힌 영상&#10;또는 https://www.instagram.com/reel/..."></textarea>
               </div>
               <div class="field-row">
                 <label class="field-label" for="qFormat">형식</label>
@@ -1089,15 +1178,25 @@
 
         <div class="slide-grid" data-slide-grid></div>
 
+        ${(s.videos || []).length ? `<div class="video-grid">${(s.videos || []).map((v, vi) => `
+          <div class="video-tile">
+            <video src="${esc(v.src)}" controls playsinline preload="metadata"></video>
+            <div class="slide-foot">
+              <span>${esc(v.name || "영상")}${v.ratio ? " · " + esc(v.ratio) : ""}${v.duration ? " · " + esc(v.duration) : ""}</span>
+              <button type="button" data-act="save-video" data-id="${esc(s.id)}" data-idx="${vi}">저장</button>
+            </div>
+          </div>`).join("")}</div>` : ""}
+
         <div class="copy-bar">
-          <button class="btn-outline" data-act="copy-caption" data-id="${esc(s.id)}" type="button">지금픽 캡션 복사</button>
+          <button class="btn-outline" data-act="copy-caption" data-id="${esc(s.id)}" type="button">이슈트렌드 캡션 복사</button>
+          <button class="btn-outline" data-act="save-caption" data-id="${esc(s.id)}" type="button">캡션 저장 (.txt)</button>
           <button class="btn-outline" data-act="copy-tags" data-id="${esc(s.id)}" type="button">해시태그 복사</button>
           <button class="btn-outline" data-act="toggle-caption" data-id="${esc(s.id)}" type="button">캡션 보기</button>
           <button class="btn-outline" data-act="copy-title" data-id="${esc(s.id)}" type="button">제목 복사</button>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn-green" data-act="zip" data-id="${esc(s.id)}" type="button">이미지 ${(s.slides || []).length}장 ZIP 저장</button>
+          <button class="btn-green" data-act="zip" data-id="${esc(s.id)}" type="button">전체 저장 (ZIP) · 이미지 ${(s.slides || []).length}장${(s.videos || []).length ? " + 영상 " + (s.videos || []).length + "개" : ""} + caption.txt</button>
           <button class="btn-outline" data-act="open-lb" data-id="${esc(s.id)}" data-idx="0" type="button">${(s.slides || []).length}장 크게 보기</button>
           <button class="btn-outline" data-act="toggle-pub" data-id="${esc(s.id)}" type="button">${isPublished(s) ? "발행 취소" : "발행 완료 표시"}</button>
         </div>
@@ -1126,17 +1225,17 @@
       const d = state.data;
       $("contentArea").innerHTML = `
         <div class="panel">
-          <div class="panel-head"><span>클로드 → 피클 츄츄 → GitHub → 지금픽</span><small>${esc(d.updated_at || "")} 기준</small></div>
+          <div class="panel-head"><span>클로드 → 피클 츄츄 → GitHub → 이슈트렌드</span><small>${esc(d.updated_at || "")} 기준</small></div>
           <div class="panel-body">
             <div class="flow">
               <div class="flow-step">
                 <h4><span class="flow-no">1</span>클로드</h4>
-                <p>뉴스 소싱 → 후킹 후보 10개 → 1~3위 선정 → 지금픽 톤 캡션·CTA.</p>
+                <p>소재 소싱(바이럴·실화·반전 상식) → 2줄 대비 후킹 10개 → 1~3위 선정 → 이슈트렌드 캡션(장면·설명·질문·출처·@issuetrend_).</p>
                 <span class="path-chip">hooks[] · caption</span>
               </div>
               <div class="flow-step">
                 <h4><span class="flow-no">2</span>피클 츄츄</h4>
-                <p>1번 썸네일은 글자 없는 AI 이미지, 2~4번은 본문 카드로 제작.</p>
+                <p>1번 썸네일은 글자 없는 AI 이미지, 2~4번은 본문 카드, 영상 컷은 videos 배열로 함께 제작.</p>
                 <span class="path-chip">1080×1440 · 1080×1920</span>
               </div>
               <div class="flow-step">
@@ -1145,8 +1244,8 @@
                 <span class="path-chip">card-studio/data/ · images/</span>
               </div>
               <div class="flow-step">
-                <h4><span class="flow-no">4</span>지금픽 발행</h4>
-                <p>ZIP으로 내려받아 인스타에 업로드하고, 발행 관리에서 체크.</p>
+                <h4><span class="flow-no">4</span>이슈트렌드 발행</h4>
+                <p>전체 저장(ZIP)으로 이미지·영상·캡션을 내려받아 인스타에 업로드하고, 발행 관리에서 체크.</p>
                 <span class="path-chip">발행 관리 → 발행 완료</span>
               </div>
             </div>
@@ -1166,7 +1265,7 @@
               <button class="btn-mini green" data-act="copy-prompt" data-prompt="claude" type="button">복사</button>
             </div>
           </div>
-          <p class="prompt-desc">주제나 뉴스 URL만 바꿔서 붙여 넣으면 후킹 후보 10개와 지금픽 캡션이 JSON으로 돌아옵니다.</p>
+          <p class="prompt-desc">주제나 뉴스·영상 링크만 바꿔서 붙여 넣으면 2줄 대비 후킹 후보 10개와 이슈트렌드 캡션이 JSON으로 돌아옵니다.</p>
           <pre class="prompt-pre" data-prompt-pre="claude">${esc(PROMPTS.claude())}</pre>
         </div>
 
@@ -1178,7 +1277,7 @@
               <button class="btn-mini green" data-act="copy-prompt" data-prompt="chuchu" type="button">복사</button>
             </div>
           </div>
-          <p class="prompt-desc">1번 썸네일 무텍스트 규칙과 1080×1440 / 1080×1920 규격, 저장 경로를 그대로 전달합니다.</p>
+          <p class="prompt-desc">1번 썸네일 무텍스트 규칙과 1080×1440 / 1080×1920 규격, 이미지·영상 저장 경로를 그대로 전달합니다.</p>
           <pre class="prompt-pre" data-prompt-pre="chuchu">${esc(PROMPTS.chuchu())}</pre>
         </div>
 
@@ -1239,7 +1338,7 @@
         </div>
 
         <div class="panel">
-          <div class="panel-head"><span>발행 이력</span><small>${esc(d.channel || "지금픽")}</small></div>
+          <div class="panel-head"><span>발행 이력</span><small>${esc(d.channel || "이슈트렌드")} ${esc(d.account || "@issuetrend_")}</small></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>세트</th><th>분야</th><th>형식</th><th>발행일</th><th>비고</th><th></th></tr></thead>
@@ -1263,14 +1362,16 @@
         </div>
 
         <div class="panel">
-          <div class="panel-head"><span>발행 전 마지막 확인</span><small>지금픽 기준</small></div>
+          <div class="panel-head"><span>발행 전 마지막 확인</span><small>이슈트렌드 (@issuetrend_) 기준</small></div>
           <div class="panel-body">
             <ul class="hint" style="margin:0;padding-left:18px;line-height:1.9;">
               <li>1번 썸네일은 글자 없는 이미지 — 인스타 그리드에서 제목은 캡션 첫 줄이 보여요.</li>
               <li>1080×1440(3:4) 또는 1080×1920(9:16) 으로 잘림 없이 올라가는지 확인.</li>
-              <li>캡션 마지막 줄에 “저장해두고 꺼내보세요” 같은 CTA 한 줄.</li>
+              <li>캡션 첫 문장은 핵심 장면, 마지막 줄은 “더 다양한 소식은 @issuetrend_”.</li>
+              <li>출처 한 줄과 독자에게 던지는 질문 한 줄이 들어 있는지 확인.</li>
               <li>AI 생성 이미지 고지 — 마지막 장 또는 캡션 하단.</li>
-              <li>해시태그는 #지금픽 포함 8~12개.</li>
+              <li>해시태그는 #이슈트렌드 포함 8~12개.</li>
+              <li>영상이 있으면 재생·저장이 되는지, 길이가 30초 안쪽인지 확인.</li>
             </ul>
           </div>
         </div>
@@ -1345,7 +1446,7 @@
         "[카드뉴스 제작]" + (mentions.length ? " " + mentions.map((m) => "@" + m).join(" ") : ""),
         "주제/뉴스: " + topic.trim(),
         "형식: " + format,
-        "요청: 후킹 후보 10개 중 1~3위 선정 → 지금픽 톤 캡션 + CTA → AI 썸네일(무텍스트)·슬라이드 이미지 제작",
+        "요청: 2줄 대비 후킹 후보 10개 중 1~3위 선정 → 이슈트렌드 캡션(장면·설명·질문·출처·더 다양한 소식은 @issuetrend_) → AI 썸네일(무텍스트)·슬라이드 이미지·영상 제작",
         "규격: " + (format.includes("1920") ? "1080×1920 (릴스 커버)" : "1080×1440 (인스타 캐러셀)"),
         "마지막 장 AI 이미지 고지 포함 · 완료 후 card-studio/data/cardnews-data.json 에 세트 추가"
       ].join("\n");
@@ -1417,6 +1518,16 @@
       if (act === "copy-title" && set) { copyText(set.hook_title || set.topic, "제목을 복사했어요"); return; }
       if (act === "copy-caption" && set) {
         copyText(set.caption + "\n\n" + (set.ai_notice || ""), "캡션과 AI 고지를 함께 복사했어요");
+        return;
+      }
+      if (act === "save-caption" && set) {
+        downloadText(safeName(set.hook_title || set.topic) + "_캡션.txt", captionText(set));
+        toast("캡션을 .txt로 저장했어요");
+        return;
+      }
+      if (act === "save-video" && set) {
+        const v = (set.videos || [])[Number(t.dataset.idx)];
+        if (v) downloadImg(v.src, videoFileName(set, v, Number(t.dataset.idx)));
         return;
       }
       if (act === "copy-tags" && set) { copyText(set.hashtags || "", "해시태그를 복사했어요"); return; }
@@ -1552,7 +1663,7 @@
             if (!res.ok) throw new Error("HTTP " + res.status);
             state.data = await res.json();
           } catch (e) {
-            state.data = { updated_at: "-", channel: "지금픽", specs: [], team: [], sets: [], publish_history: [] };
+            state.data = { updated_at: "-", channel: "이슈트렌드", account: "@issuetrend_", specs: [], team: [], sets: [], publish_history: [] };
             $("contentArea").innerHTML = `<div class="panel"><div class="empty">
               카드뉴스 데이터를 불러오지 못했어요 (${esc(e.message)}).<br />
               <b>card-studio/data/cardnews-data.json</b> 파일이 저장소에 있는지 확인해 주세요.

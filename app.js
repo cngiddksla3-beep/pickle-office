@@ -13,6 +13,45 @@
   const COL = "office";
   const DOC = "state";
 
+  /* 다섯 번째 멤버 클로드는 Firestore office/state 의 members[] 에 아직 없을 수 있어,
+     없거나 이미지·좌석 값이 비어 있으면 화면에서 기본값으로 보강한다.
+     (공개 저장소에 남겨도 되는 값만 쓴다 — 이름·역할·이미지 경로·좌표) */
+  const CLAUDE_MEMBER = {
+    id: "claude",
+    name: "클로드",
+    role: "Claude · 카드뉴스 기획·카피·리서치",
+    status: "여유",
+    statusType: "free",
+    accent: "#d97757",
+    avatar: "assets/claude.png",
+    seat: { x: 44.0, y: 55.5, pose: "chair", figure: "assets/claude-cut.png" },
+    summary: "이슈트렌드 카드뉴스의 뉴스 소싱·후킹·캡션 초안을 맡아요."
+  };
+
+  function ensureClaude(members) {
+    const list = Array.isArray(members) ? members.slice() : [];
+    const idx = list.findIndex((m) => m && !m.open && (m.id === "claude" || /클로드/.test(m.name || "")));
+    if (idx === -1) {
+      list.push({ ...CLAUDE_MEMBER, seat: { ...CLAUDE_MEMBER.seat } });
+      return list;
+    }
+    const m = list[idx];
+    const seat = m.seat ? { ...m.seat } : {};
+    if (seat.x == null) seat.x = CLAUDE_MEMBER.seat.x;
+    if (seat.y == null) seat.y = CLAUDE_MEMBER.seat.y;
+    if (!seat.pose) seat.pose = CLAUDE_MEMBER.seat.pose;
+    if (!seat.figure) seat.figure = CLAUDE_MEMBER.seat.figure;
+    list[idx] = {
+      ...m,
+      name: m.name || CLAUDE_MEMBER.name,
+      role: m.role || CLAUDE_MEMBER.role,
+      accent: m.accent || CLAUDE_MEMBER.accent,
+      avatar: m.avatar || CLAUDE_MEMBER.avatar,
+      seat
+    };
+    return list;
+  }
+
   /* ---------------------------------------------------------- fallback
      Public-safe shell only. The real data lives in Firestore (office/state)
      and is readable only by the signed-in owner account, so nothing private
@@ -25,7 +64,8 @@
       { id: "pickle", name: "마럽츄", role: "대표 · 리빙·블로그 총괄", status: "여유", statusType: "free", accent: "#7bbf3f", avatar: "assets/pickle.png", seat: { x: 62.6, y: 29.4, pose: "desk", figure: "assets/pickle-cut.png" }, summary: "상태를 불러오지 못했어요." },
       { id: "chatty", name: "채티", role: "ChatGPT · 전략기획·원고", status: "업무 중", statusType: "busy", accent: "#3b8fd8", avatar: "assets/chatty.png", seat: { x: 79.0, y: 61.3, pose: "chair", figure: "assets/chatty-cut.png" }, summary: "상태를 불러오지 못했어요." },
       { id: "seat-3", name: "츄츄", role: "개인 비서 · 일정·생활·업무", status: "여유", statusType: "free", accent: "#f29cb8", avatar: "assets/chuchu.png", seat: { x: 24.2, y: 73.9, pose: "chair", figure: "assets/chuchu-cut.png" }, summary: "상태를 불러오지 못했어요." },
-      { id: "seat-4", name: "합류 대기", role: "친구·가족 픽클", status: "대기", statusType: "wait", accent: "#8c6fbd", open: true, seat: { x: 60, y: 83 }, summary: "비어 있는 자리예요." }
+      { id: "seat-4", name: "챗티츄츄", role: "ChatGPT Dot · 콘텐츠·업무 지원", status: "여유", statusType: "free", accent: "#8c6fbd", avatar: "assets/chatty-chuchu.png", seat: { x: 60, y: 83, pose: "chair", figure: "assets/chatty-chuchu-cut.png" }, summary: "상태를 불러오지 못했어요." },
+      { id: "claude", name: "클로드", role: "Claude · 카드뉴스 기획·카피·리서치", status: "여유", statusType: "free", accent: "#d97757", avatar: "assets/claude.png", seat: { x: 44.0, y: 55.5, pose: "chair", figure: "assets/claude-cut.png" }, summary: "상태를 불러오지 못했어요." }
     ],
     feed: []
   };
@@ -864,6 +904,7 @@
         }
         return m;
       });
+      data.members = ensureClaude(data.members);
       if (!Array.isArray(data.feed)) data.feed = [];
       const changed = !state || JSON.stringify(state.updatedAt) !== JSON.stringify(data.updatedAt);
       state = data;

@@ -1,24 +1,32 @@
 {
-  "updated_at": "2026-12-07 15:30 KST",
-  "channel": "지금픽",
-  "account": "@choohyanga9",
+  "updated_at": "2026-12-07 16:10 KST",
+  "channel": "이슈트렌드",
+  "account": "@issuetrend_",
   "specs": [
-    { "label": "인스타 캐러셀", "size": "1080×1440", "ratio": "3:4" },
-    { "label": "릴스 커버", "size": "1080×1920", "ratio": "9:16" }
+    {
+      "label": "인스타 캐러셀",
+      "size": "1080×1440",
+      "ratio": "3:4"
+    },
+    {
+      "label": "릴스 커버",
+      "size": "1080×1920",
+      "ratio": "9:16"
+    }
   ],
   "team": [
     {
       "id": "chuchu",
       "name": "피클 츄츄",
-      "role": "이미지·카드뉴스 제작",
-      "duty": "AI 썸네일(무텍스트)과 슬라이드 이미지를 만들고 card-studio/images/ 에 저장합니다.",
+      "role": "이미지·영상·카드뉴스 제작",
+      "duty": "AI 썸네일(무텍스트), 슬라이드 카드, 릴스 영상을 만들고 card-studio/images/ · videos/ 에 저장합니다.",
       "tag": "제작"
     },
     {
       "id": "claude",
       "name": "클로드",
-      "role": "뉴스 소싱·후킹 10선·지금픽 캡션",
-      "duty": "주제나 뉴스 URL에서 후킹 후보 10개를 뽑아 1~3위를 고르고, 지금픽 톤 캡션과 CTA를 씁니다.",
+      "role": "소재 소싱·2줄 후킹 10선·이슈트렌드 캡션",
+      "duty": "바이럴 영상·실화·반전 상식에서 소재를 고르고, 카진남식 2줄 대비 후킹 10개와 이슈트렌드 캡션(장면·설명·질문·출처·@issuetrend_)을 씁니다.",
       "tag": "기획"
     },
     {
@@ -35,28 +43,82 @@
       "sample": true,
       "badge": "[샘플 템플릿]",
       "status": "제작완료",
-      "field": "리빙·꿀팁",
+      "field": "생활·꿀팁",
       "format": "캐러셀 1080×1440",
       "size": "1080×1440",
       "topic": "12월 실내 습도 관리",
-      "hook_title": "히터를 켠 밤, 코가 칼칼한 이유",
+      "hook_title": "히터 켜둔 밤\n아침에 목이 칼칼한 이유",
       "hooks": [
-        { "rank": 1, "text": "히터를 켠 밤, 코가 칼칼한 이유", "note": "상황 공감 + 원인 궁금증" },
-        { "rank": 2, "text": "실내 습도 30% 아래로 떨어지면 생기는 일", "note": "숫자 후킹" },
-        { "rank": 3, "text": "12월엔 온도보다 습도부터 맞추세요", "note": "행동 지시형" }
+        {
+          "rank": 1,
+          "line1": "히터 켜둔 밤",
+          "line2": "아침에 목이 칼칼한 이유",
+          "text": "히터 켜둔 밤\n아침에 목이 칼칼한 이유",
+          "note": "일상 전제 → 반전 원인"
+        },
+        {
+          "rank": 2,
+          "line1": "실내 습도 30% 아래",
+          "line2": "코부터 먼저 망가집니다",
+          "text": "실내 습도 30% 아래\n코부터 먼저 망가집니다",
+          "note": "숫자 + 손익"
+        },
+        {
+          "rank": 3,
+          "line1": "12월엔 온도보다",
+          "line2": "습도부터 맞추세요",
+          "text": "12월엔 온도보다\n습도부터 맞추세요",
+          "note": "행동 지시형"
+        }
       ],
       "slides": [
-        { "num": 1, "name": "01_thumb_notext.png", "src": "images/sample/01_thumb_notext.png", "notext": true, "caption": "썸네일 · 글자 없는 AI 이미지" },
-        { "num": 2, "name": "02_problem.png", "src": "images/sample/02_problem.png", "notext": false, "caption": "문제 제기" },
-        { "num": 3, "name": "03_solution.png", "src": "images/sample/03_solution.png", "notext": false, "caption": "해결 3가지" },
-        { "num": 4, "name": "04_closing.png", "src": "images/sample/04_closing.png", "notext": false, "caption": "마무리 · CTA" }
+        {
+          "num": 1,
+          "name": "01_thumb_notext.png",
+          "src": "images/sample/01_thumb_notext.png",
+          "notext": true,
+          "caption": "썸네일 · 글자 없는 AI 이미지"
+        },
+        {
+          "num": 2,
+          "name": "02_problem.png",
+          "src": "images/sample/02_problem.png",
+          "notext": false,
+          "caption": "문제 제기"
+        },
+        {
+          "num": 3,
+          "name": "03_solution.png",
+          "src": "images/sample/03_solution.png",
+          "notext": false,
+          "caption": "해결 3가지"
+        },
+        {
+          "num": 4,
+          "name": "04_closing.png",
+          "src": "images/sample/04_closing.png",
+          "notext": false,
+          "caption": "마무리 · CTA"
+        }
       ],
-      "caption": "밤새 히터를 켜두고 일어났더니 목이 칼칼했습니다.\n겨울철 실내 습도가 30% 아래로 떨어지면 호흡기가 먼저 건조해져요. 난방을 켠 만큼 마른 공기가 방 안에 오래 머무르기 때문입니다.\n\n지금픽이 정리한 12월 습도 루틴은 세 가지예요.\n01 가습기는 방 중앙에 두고 40~60% 맞추기\n02 빨래는 마지막 헹굼에 물기를 남겨 실내 건조하기\n03 환기는 짧게 3분, 하루 2~3번\n\n오늘 밤 습도만 조금 올려도 아침의 목은 달라집니다. 이 카드 저장해두고 12월 내내 꺼내보세요.",
-      "hashtags": "#지금픽 #리빙꿀팁 #겨울가습 #실내습도 #가습기추천 #겨울건조 #리빙인플루언서 #살림꿀팁 #12월리빙",
+      "caption": "밤새 히터를 켜두고 일어난 아침, 목이 칼칼했습니다.\n\n겨울 실내 습도가 30% 아래로 내려가면 호흡기가 먼저 건조해집니다. 난방을 켠 만큼 마른 공기가 방 안에 오래 머물기 때문이에요.\n\n지금 바로 바꿀 수 있는 건 세 가지입니다.\n01 가습기는 방 중앙에 두고 40~60% 맞추기\n02 빨래는 마지막 헹굼에 물기를 남겨 실내 건조\n03 환기는 짧게 3분, 하루 2~3번\n\n오늘 밤 습도 하나만 올려 보시겠어요? 여러분 집 습도는 지금 몇 %인가요?\n\n근거: 실내 습도와 호흡기 건조에 관한 일반 안내 자료\n\n더 다양한 소식은 @issuetrend_\n\n(이미지는 AI로 생성한 가상 이미지입니다.)",
+      "hashtags": "#이슈트렌드 #겨울가습 #실내습도 #가습기 #겨울건조 #생활꿀팁 #살림팁 #꿀팁 #12월",
       "ai_notice": "이미지는 AI로 생성한 가상 이미지이며 실제 공간·제품과 다를 수 있습니다.",
-      "credit": "지금픽 편집 · Pickle AI Village",
+      "credit": "이슈트렌드 편집 · Pickle AI Village",
       "created_at": "2026-12-07",
-      "by": ["클로드 (후킹·캡션)", "피클 츄츄 (이미지)"]
+      "by": [
+        "클로드 (후킹·캡션)",
+        "피클 츄츄 (이미지·영상)"
+      ],
+      "videos": [
+        {
+          "name": "reels-sample.mp4",
+          "src": "videos/sample/reels-sample.mp4",
+          "ratio": "3:4",
+          "duration": "00:05",
+          "sample": true
+        }
+      ]
     }
   ],
   "publish_history": []

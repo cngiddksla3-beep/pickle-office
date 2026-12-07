@@ -27,7 +27,7 @@
   const MAX_FILES = 3;
   const MAX_FILE_BYTES = 800 * 1024;
   const MAX_TOTAL_BYTES = 2 * 1024 * 1024;
-  const MENTION_NAMES = ["마럽츄", "채티", "츄츄", "챗티츄츄", "전체"];
+  const MENTION_NAMES = ["마럽츄", "채티", "츄츄", "챗티츄츄", "클로드", "전체"];
 
   /* CONNECT-03 브리지 — GitHub Actions 가 갱신하는 같은 출처 정적 파일 */
   const BRIDGE_URL = "./bridge/inbox.json";
@@ -40,7 +40,8 @@
     pickle: { key: "pickle", name: "마럽츄", avatar: "assets/pickle.png", role: "대표 · 리빙·블로그" },
     chatty: { key: "chatty", name: "채티", avatar: "assets/chatty.png", role: "ChatGPT · 전략·원고" },
     chuchu: { key: "chuchu", name: "츄츄", avatar: "assets/chuchu.png", role: "개인 비서 · 일정·생활" },
-    chattyChuchu: { key: "chatty-chuchu", name: "챗티츄츄", avatar: "assets/chatty-chuchu.png", role: "ChatGPT Dot · 콘텐츠·업무" }
+    chattyChuchu: { key: "chatty-chuchu", name: "챗티츄츄", avatar: "assets/chatty-chuchu.png", role: "ChatGPT Dot · 콘텐츠·업무" },
+    claude: { key: "claude", name: "클로드", avatar: "assets/claude.png", role: "Claude · 카드뉴스 기획·카피" }
   };
 
   function resolvePersona(m) {
@@ -48,13 +49,15 @@
     if (m.source === "github") return PERSONAS.chatty;
     const sender = String(m.sender || "");
     if (/챗티츄츄/.test(sender)) return PERSONAS.chattyChuchu;
+    if (/클로드|claude/i.test(sender)) return PERSONAS.claude;
     if (/마럽츄|피클/.test(sender)) return PERSONAS.pickle;
     if (/채티/.test(sender)) return PERSONAS.chatty;
     if (/츄츄/.test(sender)) return PERSONAS.chuchu;
     const text = String(m.text || "");
-    const hit = text.match(/^\s*(?:[`*\s]*)?\[(챗티츄츄|마럽츄|피클|채티|츄츄)\]/);
+    const hit = text.match(/^\s*(?:[`*\s]*)?\[(챗티츄츄|마럽츄|피클|채티|츄츄|클로드)\]/);
     if (hit) {
       if (hit[1] === "챗티츄츄") return PERSONAS.chattyChuchu;
+      if (hit[1] === "클로드") return PERSONAS.claude;
       if (hit[1] === "채티") return PERSONAS.chatty;
       if (hit[1] === "츄츄") return PERSONAS.chuchu;
       return PERSONAS.pickle;
@@ -442,7 +445,7 @@
       return wrap;
     }
     strong.textContent = "아직 지시가 없어요";
-    p.textContent = "아래에 하고 싶은 일을 적으면 마럽츄·채티·츄츄에게 바로 전달돼요.";
+    p.textContent = "아래에 하고 싶은 일을 적으면 마럽츄·채티·츄츄·챗티츄츄·클로드에게 바로 전달돼요.";
     wrap.appendChild(strong);
     wrap.appendChild(p);
     return wrap;
@@ -699,7 +702,7 @@
   }
 
   function appendMentionedText(parent, text) {
-    const re = new RegExp("@(챗티츄츄|마럽츄|채티|츄츄|전체)", "g");
+    const re = new RegExp("@(챗티츄츄|마럽츄|채티|츄츄|클로드|전체)", "g");
     let last = 0;
     let m;
     while ((m = re.exec(text)) !== null) {
