@@ -1,0 +1,63 @@
+{
+  "updated_at": "2026-12-07 15:30 KST",
+  "channel": "지금픽",
+  "account": "@choohyanga9",
+  "specs": [
+    { "label": "인스타 캐러셀", "size": "1080×1440", "ratio": "3:4" },
+    { "label": "릴스 커버", "size": "1080×1920", "ratio": "9:16" }
+  ],
+  "team": [
+    {
+      "id": "chuchu",
+      "name": "피클 츄츄",
+      "role": "이미지·카드뉴스 제작",
+      "duty": "AI 썸네일(무텍스트)과 슬라이드 이미지를 만들고 card-studio/images/ 에 저장합니다.",
+      "tag": "제작"
+    },
+    {
+      "id": "claude",
+      "name": "클로드",
+      "role": "뉴스 소싱·후킹 10선·지금픽 캡션",
+      "duty": "주제나 뉴스 URL에서 후킹 후보 10개를 뽑아 1~3위를 고르고, 지금픽 톤 캡션과 CTA를 씁니다.",
+      "tag": "기획"
+    },
+    {
+      "id": "marupchu",
+      "name": "마럽츄",
+      "role": "오피스/스튜디오 총괄 연동",
+      "duty": "오피스·블로그 스튜디오·카드뉴스 스튜디오를 잇고, 제작본 반영과 배포를 확인합니다.",
+      "tag": "총괄"
+    }
+  ],
+  "sets": [
+    {
+      "id": "sample-001",
+      "sample": true,
+      "badge": "[샘플 템플릿]",
+      "status": "제작완료",
+      "field": "리빙·꿀팁",
+      "format": "캐러셀 1080×1440",
+      "size": "1080×1440",
+      "topic": "12월 실내 습도 관리",
+      "hook_title": "히터를 켠 밤, 코가 칼칼한 이유",
+      "hooks": [
+        { "rank": 1, "text": "히터를 켠 밤, 코가 칼칼한 이유", "note": "상황 공감 + 원인 궁금증" },
+        { "rank": 2, "text": "실내 습도 30% 아래로 떨어지면 생기는 일", "note": "숫자 후킹" },
+        { "rank": 3, "text": "12월엔 온도보다 습도부터 맞추세요", "note": "행동 지시형" }
+      ],
+      "slides": [
+        { "num": 1, "name": "01_thumb_notext.png", "src": "images/sample/01_thumb_notext.png", "notext": true, "caption": "썸네일 · 글자 없는 AI 이미지" },
+        { "num": 2, "name": "02_problem.png", "src": "images/sample/02_problem.png", "notext": false, "caption": "문제 제기" },
+        { "num": 3, "name": "03_solution.png", "src": "images/sample/03_solution.png", "notext": false, "caption": "해결 3가지" },
+        { "num": 4, "name": "04_closing.png", "src": "images/sample/04_closing.png", "notext": false, "caption": "마무리 · CTA" }
+      ],
+      "caption": "밤새 히터를 켜두고 일어났더니 목이 칼칼했습니다.\n겨울철 실내 습도가 30% 아래로 떨어지면 호흡기가 먼저 건조해져요. 난방을 켠 만큼 마른 공기가 방 안에 오래 머무르기 때문입니다.\n\n지금픽이 정리한 12월 습도 루틴은 세 가지예요.\n01 가습기는 방 중앙에 두고 40~60% 맞추기\n02 빨래는 마지막 헹굼에 물기를 남겨 실내 건조하기\n03 환기는 짧게 3분, 하루 2~3번\n\n오늘 밤 습도만 조금 올려도 아침의 목은 달라집니다. 이 카드 저장해두고 12월 내내 꺼내보세요.",
+      "hashtags": "#지금픽 #리빙꿀팁 #겨울가습 #실내습도 #가습기추천 #겨울건조 #리빙인플루언서 #살림꿀팁 #12월리빙",
+      "ai_notice": "이미지는 AI로 생성한 가상 이미지이며 실제 공간·제품과 다를 수 있습니다.",
+      "credit": "지금픽 편집 · Pickle AI Village",
+      "created_at": "2026-12-07",
+      "by": ["클로드 (후킹·캡션)", "피클 츄츄 (이미지)"]
+    }
+  ],
+  "publish_history": []
+}
