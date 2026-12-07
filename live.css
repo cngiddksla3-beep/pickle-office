@@ -749,8 +749,9 @@ button.badge:hover { filter: brightness(.96); }
 @media (max-width: 720px) {
   .appbar { gap: 8px; }
   .appbar__sub, .appbar__name { display: none; }
-  .switch { margin: 0; }
-  .switch__btn { padding: 7px 11px; font-size: 12px; }
+  .switch { margin: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .switch::-webkit-scrollbar { display: none; }
+  .switch__btn { padding: 7px 10px; font-size: 12px; }
   .appbar__brand strong { font-size: 12.5px; }
   .live { padding: 8px; }
   .live__shell { height: calc(100dvh - var(--bar-h) - 16px); border-radius: 18px; }
