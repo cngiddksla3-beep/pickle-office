@@ -931,7 +931,7 @@
 
       const teamHtml = (d.team || []).map((t, i) => `
         <div class="team-card">
-          <div class="avatar a${i + 1}">${esc(t.name.replace(/\s/g, "").slice(0, 1))}</div>
+          <div class="avatar a${i + 1}">${esc((t.name.split(" ").pop() || "").slice(0, 1))}</div>
           <div style="min-width:0;">
             <div class="team-name">${esc(t.name)} <span class="tag ${t.id === "marupchu" ? "warn" : t.id === "claude" ? "purple" : ""}">${esc(t.tag)}</span></div>
             <div class="team-role">${esc(t.role)}</div>
