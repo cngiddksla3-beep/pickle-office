@@ -75,28 +75,28 @@
         {
           "num": 1,
           "name": "01_thumb_notext.png",
-          "src": "images/sample/01_thumb_notext.png",
+          "src": "images/sample/01_thumb_notext.png?v=20261207",
           "notext": true,
           "caption": "썸네일 · 글자 없는 AI 이미지"
         },
         {
           "num": 2,
           "name": "02_problem.png",
-          "src": "images/sample/02_problem.png",
+          "src": "images/sample/02_problem.png?v=20261207",
           "notext": false,
           "caption": "문제 제기"
         },
         {
           "num": 3,
           "name": "03_solution.png",
-          "src": "images/sample/03_solution.png",
+          "src": "images/sample/03_solution.png?v=20261207",
           "notext": false,
           "caption": "해결 3가지"
         },
         {
           "num": 4,
           "name": "04_closing.png",
-          "src": "images/sample/04_closing.png",
+          "src": "images/sample/04_closing.png?v=20261207",
           "notext": false,
           "caption": "마무리 · CTA"
         }
@@ -113,7 +113,7 @@
       "videos": [
         {
           "name": "reels-sample.mp4",
-          "src": "videos/sample/reels-sample.mp4",
+          "src": "videos/sample/reels-sample.mp4?v=20261207",
           "ratio": "3:4",
           "duration": "00:05",
           "sample": true
