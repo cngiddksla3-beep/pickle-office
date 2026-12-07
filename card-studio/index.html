@@ -403,21 +403,24 @@
     .copy-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
 
     .video-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      display: flex;
+      flex-wrap: wrap;
       gap: 9px;
       margin: 0 0 12px;
     }
-    @media (max-width: 700px) { .video-grid { grid-template-columns: 1fr; } }
     .video-tile {
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
       background: #1a1a1a;
+      width: 264px;
+      max-width: 100%;
     }
     .video-tile video {
       width: 100%;
-      aspect-ratio: 16 / 9;
+      height: auto;
+      max-height: 420px;
+      aspect-ratio: 3 / 4;
       object-fit: contain;
       display: block;
       background: #000;
